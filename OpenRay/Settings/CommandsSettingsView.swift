@@ -49,7 +49,9 @@ struct CommandsSettingsView: View {
             case .items:
                 CommandItemsList(
                     model: model, commandHotKeys: commandHotKeys, launcherHotKey: launcherHotKey)
-            case .quicklinks: QuicklinkList(model: model)
+            case .quicklinks:
+                QuicklinkList(
+                    model: model, commandHotKeys: commandHotKeys, launcherHotKey: launcherHotKey)
             case .fallback: FallbackList(model: model)
             }
 
@@ -168,15 +170,7 @@ private struct CommandItemRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             controls
-            if let problem = hotKeyProblem {
-                Label {
-                    Text(problem)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                }
-                .font(.callout)
-                .foregroundStyle(.red)
-            }
+            ItemHotKeyProblem(item: row.id, commandHotKeys: commandHotKeys)
         }
     }
 
@@ -199,7 +193,9 @@ private struct CommandItemRow: View {
                 .onSubmit(saveAliases)
                 .help("Short names this item is found by, separated by commas")
 
-            hotKeyControls
+            ItemHotKeyControls(
+                item: row.id, title: row.title, commandHotKeys: commandHotKeys,
+                launcherHotKey: launcherHotKey)
 
             Toggle("In Search", isOn: isShownInSearch)
                 .help("Show this item in search results")
@@ -223,79 +219,6 @@ private struct CommandItemRow: View {
                 saveAliases()
             }
         }
-    }
-
-    /// The recorder for the item's global hotkey and the button that removes it.
-    @ViewBuilder private var hotKeyControls: some View {
-        let hotKey = commandHotKeys.hotKey(for: row.id)
-        let hasHotKey = hotKey != nil
-
-        HStack(spacing: 4) {
-            CommandHotKeyRecorder(
-                item: row.id, title: row.title, hotKey: hotKey, commandHotKeys: commandHotKeys,
-                launcherHotKey: launcherHotKey
-            )
-            .fixedSize()
-            .help(
-                "The global hotkey that runs this item. Click, then type a shortcut. Esc cancels and Delete removes the hotkey."
-            )
-
-            // Without a hotkey the button is still there, invisible, so that the recorders of
-            // all rows stand in one column.
-            Button {
-                Task { await commandHotKeys.clear(row.id) }
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel("Clear hotkey")
-            .help("Remove the hotkey")
-            .opacity(hasHotKey ? 1 : 0)
-            .disabled(!hasHotKey)
-            .accessibilityHidden(!hasHotKey)
-        }
-    }
-
-    /// What is wrong with the item's hotkey: why the chord last tried for it was refused, or
-    /// else why the one it has is not registered. Composed here because naming a chord takes
-    /// the keyboard layout, as for the launcher's hotkey in the General pane.
-    private var hotKeyProblem: LocalizedStringResource? {
-        if let refusal = commandHotKeys.refusals[row.id] {
-            switch refusal {
-            case .opensLauncher(let hotKey):
-                return opensLauncherMessage(for: hotKey)
-            case .belongsTo(let hotKey, let itemTitle):
-                let chord = HotKeyFormatter.string(for: hotKey)
-                return "\(chord) is the hotkey of “\(itemTitle)”."
-            case .notRegistered(let failure):
-                return message(for: failure)
-            }
-        }
-        if let failure = commandHotKeys.failures[row.id] {
-            return message(for: failure)
-        }
-        return nil
-    }
-
-    private func message(for failure: HotKeyFailure) -> LocalizedStringResource {
-        let chord = HotKeyFormatter.string(for: failure.hotKey)
-        switch failure.error {
-        case .inUseByAnotherApp:
-            return HotKeyFormatter.inUseByAnotherAppMessage(chord: chord)
-        case .rejected(let status):
-            return HotKeyFormatter.rejectedMessage(chord: chord, status: status)
-        case .heldBySlot(.launcher):
-            // The launcher is on this chord although it is not refused as the stored one: as
-            // its fallback, or because it was given the chord while this item was gone.
-            return opensLauncherMessage(for: failure.hotKey)
-        case .heldBySlot(.command):
-            return "OpenRay already uses \(chord) for another command."
-        }
-    }
-
-    private func opensLauncherMessage(for hotKey: HotKey) -> LocalizedStringResource {
-        let chord = HotKeyFormatter.string(for: hotKey)
-        return "\(chord) opens the launcher."
     }
 
     /// "Add Alias…" in the launcher opens the pane for one item. Its row takes the keyboard,
@@ -332,33 +255,128 @@ private struct CommandItemRow: View {
     }
 }
 
+// MARK: - Hotkey of an item
+
+/// The recorder for an item's global hotkey and the button that removes it. The rows of the
+/// items and of the quicklinks both have it: a quicklink is an item too, and its hotkey is the
+/// same one in either list.
+private struct ItemHotKeyControls: View {
+    let item: ItemID
+    let title: String
+    let commandHotKeys: CommandHotKeys
+    let launcherHotKey: LauncherHotKey
+
+    var body: some View {
+        let hotKey = commandHotKeys.hotKey(for: item)
+        let hasHotKey = hotKey != nil
+        // A row can be on screen before the hotkeys know its item: right after launch, and
+        // for a moment after a quicklink was added. A chord recorded then would be dropped.
+        let canRecord = commandHotKeys.canRecordHotKey(for: item)
+
+        HStack(spacing: 4) {
+            CommandHotKeyRecorder(
+                item: item, title: title, hotKey: hotKey, isEnabled: canRecord,
+                commandHotKeys: commandHotKeys, launcherHotKey: launcherHotKey
+            )
+            .fixedSize()
+            .help(
+                "The global hotkey that runs this item. Click, then type a shortcut. Esc cancels and Delete removes the hotkey."
+            )
+
+            // Without a hotkey the button is still there, invisible, so that the recorders of
+            // all rows stand in one column.
+            Button {
+                Task { await commandHotKeys.clear(item) }
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Clear hotkey")
+            .help("Remove the hotkey")
+            .opacity(hasHotKey ? 1 : 0)
+            .disabled(!hasHotKey)
+            .accessibilityHidden(!hasHotKey)
+        }
+    }
+}
+
+/// A red line that says what is wrong with an item's hotkey, and nothing while it is fine.
+private struct ItemHotKeyProblem: View {
+    let item: ItemID
+    let commandHotKeys: CommandHotKeys
+
+    var body: some View {
+        if let problem {
+            Label {
+                Text(problem)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill")
+            }
+            .font(.callout)
+            .foregroundStyle(.red)
+        }
+    }
+
+    /// Why the chord last tried for the item was refused, or else why the one it has is not
+    /// registered. Composed here because naming a chord takes the keyboard layout, as for the
+    /// launcher's hotkey in the General pane.
+    private var problem: LocalizedStringResource? {
+        if let refusal = commandHotKeys.refusals[item] {
+            switch refusal {
+            case .opensLauncher(let hotKey):
+                return opensLauncherMessage(for: hotKey)
+            case .belongsTo(let hotKey, let itemTitle):
+                let chord = HotKeyFormatter.string(for: hotKey)
+                return "\(chord) is the hotkey of “\(itemTitle)”."
+            case .notRegistered(let failure):
+                return message(for: failure)
+            }
+        }
+        if let failure = commandHotKeys.failures[item] {
+            return message(for: failure)
+        }
+        return nil
+    }
+
+    private func message(for failure: HotKeyFailure) -> LocalizedStringResource {
+        let chord = HotKeyFormatter.string(for: failure.hotKey)
+        switch failure.error {
+        case .inUseByAnotherApp:
+            return HotKeyFormatter.inUseByAnotherAppMessage(chord: chord)
+        case .rejected(let status):
+            return HotKeyFormatter.rejectedMessage(chord: chord, status: status)
+        case .heldBySlot(.launcher):
+            // The launcher is on this chord although it is not refused as the stored one: as
+            // its fallback, or because it was given the chord while this item was gone.
+            return opensLauncherMessage(for: failure.hotKey)
+        case .heldBySlot(.command):
+            return "OpenRay already uses \(chord) for another command."
+        }
+    }
+
+    private func opensLauncherMessage(for hotKey: HotKey) -> LocalizedStringResource {
+        let chord = HotKeyFormatter.string(for: hotKey)
+        return "\(chord) opens the launcher."
+    }
+}
+
 // MARK: - Quicklinks
 
 private struct QuicklinkList: View {
     let model: CommandsSettingsModel
+    let commandHotKeys: CommandHotKeys
+    let launcherHotKey: LauncherHotKey
     /// The quicklink in the editor; nil while the editor is closed.
     @State private var draft: Quicklink?
 
     var body: some View {
         VStack(spacing: 0) {
             List(model.quicklinks) { quicklink in
-                HStack(spacing: 8) {
-                    IconView(icon: QuicklinkSource.icon(of: quicklink))
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(quicklink.name)
-                        Text(quicklink.template)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    Spacer(minLength: 8)
-                    Button("Edit") {
-                        draft = quicklink
-                    }
-                    Button("Delete", role: .destructive) {
-                        Task { await model.deleteQuicklink(quicklink.id) }
-                    }
+                QuicklinkRow(
+                    quicklink: quicklink, model: model, commandHotKeys: commandHotKeys,
+                    launcherHotKey: launcherHotKey
+                ) {
+                    draft = quicklink
                 }
             }
             .listStyle(.inset)
@@ -377,6 +395,53 @@ private struct QuicklinkList: View {
         .sheet(item: $draft) { quicklink in
             QuicklinkEditor(quicklink: quicklink, model: model) {
                 draft = nil
+            }
+        }
+    }
+}
+
+private struct QuicklinkRow: View {
+    let quicklink: Quicklink
+    let model: CommandsSettingsModel
+    let commandHotKeys: CommandHotKeys
+    let launcherHotKey: LauncherHotKey
+    /// Opens the editor on this quicklink.
+    let edit: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            controls
+            // The switch is on the quicklink's row in the list of items. Without this line a
+            // hotkey recorded here would show as set and do nothing.
+            if !model.isEnabled(quicklink) {
+                Text("Disabled in the Items tab: it is not in search and its hotkey does nothing.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            ItemHotKeyProblem(item: quicklink.itemID, commandHotKeys: commandHotKeys)
+        }
+    }
+
+    private var controls: some View {
+        HStack(spacing: 8) {
+            IconView(icon: QuicklinkSource.icon(of: quicklink))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(quicklink.name)
+                Text(quicklink.template)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .truncationMode(.middle)
+            Spacer(minLength: 8)
+
+            ItemHotKeyControls(
+                item: quicklink.itemID, title: quicklink.name, commandHotKeys: commandHotKeys,
+                launcherHotKey: launcherHotKey)
+
+            Button("Edit", action: edit)
+            Button("Delete", role: .destructive) {
+                Task { await model.deleteQuicklink(quicklink.id) }
             }
         }
     }

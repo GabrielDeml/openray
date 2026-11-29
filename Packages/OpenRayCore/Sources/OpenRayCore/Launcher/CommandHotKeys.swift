@@ -107,6 +107,18 @@ import os
         itemsByID[id] != nil
     }
 
+    /// Whether `assign` would take up a chord for the item right now. `canHaveHotKey` is about
+    /// the item alone; this is also about the moment.
+    ///
+    /// Before the stored hotkeys are read there is nothing to check a chord against. And an
+    /// item can have a row in Settings before the registry has published it: right after
+    /// launch, and for a moment after a quicklink was added. A recorder stays switched off
+    /// until this is true, because `assign` would drop its chord without a word.
+    public func canRecordHotKey(for id: ItemID) -> Bool {
+        if !isLoaded { return false }
+        return canHaveHotKey(id)
+    }
+
     public func title(of id: ItemID) -> String? {
         itemsByID[id]?.title
     }
@@ -162,8 +174,7 @@ import os
     /// Everything up to the write to the store happens before the first suspension, so the
     /// item's row shows the outcome at once.
     public func assign(_ key: HotKey, to id: ItemID) async {
-        // Before the stored hotkeys are read there is nothing to check the chord against.
-        guard isLoaded, canHaveHotKey(id) else { return }
+        guard canRecordHotKey(for: id) else { return }
         refusals[id] = nil
 
         if key == preferences.launcherHotKey {
