@@ -12,6 +12,12 @@ release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Pressing an app's hotkey while that app is in front hides it again. The app
+  was hidden and brought straight back, so the second press seemed to do
+  nothing.
+
 ## [0.1.0] - 2026-11-24
 
 The first public release.
