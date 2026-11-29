@@ -176,6 +176,13 @@ import Observation
         overrides.quicklinks
     }
 
+    /// Whether the quicklink is enabled. One that was disabled in the list of items is still
+    /// listed with the quicklinks, and its row there has to say so: it is in no search, and
+    /// a hotkey it is given does nothing.
+    public func isEnabled(_ quicklink: Quicklink) -> Bool {
+        !overrides.isDisabled(quicklink.itemID)
+    }
+
     /// What is wrong with a quicklink the user is editing, or nil when it can be saved.
     public func problem(with quicklink: Quicklink) -> String? {
         let name = quicklink.name.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -16,7 +16,8 @@ release.
 
 - A quicklink's hotkey can be set where the quicklink is: each row of
   Settings › Commands › Quicklinks has the hotkey field, beside Edit and
-  Delete. Until now it was only in the Items list.
+  Delete. Until now it was only in the Items list. A quicklink that is
+  disabled there says so on its row.
 
 ## [0.1.1] - 2026-11-29
 

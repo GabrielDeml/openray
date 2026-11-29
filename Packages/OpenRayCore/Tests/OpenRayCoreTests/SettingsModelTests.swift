@@ -531,6 +531,18 @@ import Testing
         #expect(model.problem(with: noURL)?.hasPrefix("The link has to be a URL") == true)
     }
 
+    @Test func quicklinkDisabledInTheItemsIsStillListedAndKnownAsDisabled() async throws {
+        let (model, _) = try await makeModel()
+        let google = try #require(model.quicklinks.first)
+        #expect(model.isEnabled(google))
+
+        await model.setEnabled(false, for: google.itemID)
+        await wait { !model.isEnabled(google) }
+
+        #expect(model.quicklinks.map(\.name) == ["Google", "DuckDuckGo"])
+        #expect(model.isEnabled(model.quicklinks[1]))
+    }
+
     @Test func savedQuicklinkIsTrimmedAndListedUntilItIsDeleted() async throws {
         let (model, _) = try await makeModel()
         let wiki = Quicklink(

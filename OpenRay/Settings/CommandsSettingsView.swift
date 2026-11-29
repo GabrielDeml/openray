@@ -269,11 +269,14 @@ private struct ItemHotKeyControls: View {
     var body: some View {
         let hotKey = commandHotKeys.hotKey(for: item)
         let hasHotKey = hotKey != nil
+        // A row can be on screen before the hotkeys know its item: right after launch, and
+        // for a moment after a quicklink was added. A chord recorded then would be dropped.
+        let canRecord = commandHotKeys.canRecordHotKey(for: item)
 
         HStack(spacing: 4) {
             CommandHotKeyRecorder(
-                item: item, title: title, hotKey: hotKey, commandHotKeys: commandHotKeys,
-                launcherHotKey: launcherHotKey
+                item: item, title: title, hotKey: hotKey, isEnabled: canRecord,
+                commandHotKeys: commandHotKeys, launcherHotKey: launcherHotKey
             )
             .fixedSize()
             .help(
@@ -408,6 +411,13 @@ private struct QuicklinkRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             controls
+            // The switch is on the quicklink's row in the list of items. Without this line a
+            // hotkey recorded here would show as set and do nothing.
+            if !model.isEnabled(quicklink) {
+                Text("Disabled in the Items tab: it is not in search and its hotkey does nothing.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
             ItemHotKeyProblem(item: quicklink.itemID, commandHotKeys: commandHotKeys)
         }
     }
