@@ -7,8 +7,9 @@ import Foundation
     func openApp(at url: URL) async throws
     /// Hides the app at `url` if it is the frontmost app and has a window on screen.
     ///
-    /// - Returns: false when nothing was hidden: another app is in front, or this one has no
-    ///   window to hide.
+    /// - Returns: Whether the app was asked to hide. False when another app is in front, or
+    ///   this one has no window to hide. True does not promise that the app is hidden: a
+    ///   request that macOS does not carry out is not noticed.
     func hideAppIfFrontmost(at url: URL) -> Bool
     func showInFinder(_ url: URL)
     /// Asks every running copy of the app at `url` to quit.

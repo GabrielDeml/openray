@@ -12,6 +12,14 @@ release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-29
+
+### Fixed
+
+- An app's hotkey toggles the app: pressed while the app is in front, it now
+  hides the app, as ⌘H does, and the next press brings it back. The second
+  press did nothing before.
+
 ## [0.1.0] - 2026-11-24
 
 The first public release.
