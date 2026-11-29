@@ -24,8 +24,9 @@ final class WorkspaceActions: AppActionHost, QuicklinkOpening, FileActionHost, S
             // nothing at all.
             hasWindowOnScreen(frontmost.processIdentifier)
         else { return false }
-        // What `hide()` answers is not passed on. On macOS 27 it says false for an app it has
-        // just hidden, and the caller would then open the app again, which brings it back.
+        // What `hide()` answers is not passed on. On macOS 27.0.1 it was seen to say false
+        // for an app it did hide, and the caller opens the app after a false, which would
+        // bring it back.
         frontmost.hide()
         return true
     }

@@ -14,9 +14,9 @@ release.
 
 ### Fixed
 
-- Pressing an app's hotkey while that app is in front hides it again. The app
-  was hidden and brought straight back, so the second press seemed to do
-  nothing.
+- An app's hotkey toggles the app: pressed while the app is in front, it now
+  hides the app, as ⌘H does, and the next press brings it back. The second
+  press did nothing before.
 
 ## [0.1.0] - 2026-11-24
 
