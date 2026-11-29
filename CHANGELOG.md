@@ -12,6 +12,8 @@ release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-29
+
 ### Fixed
 
 - An app's hotkey toggles the app: pressed while the app is in front, it now
