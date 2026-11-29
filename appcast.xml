@@ -3,6 +3,20 @@
     <channel>
         <title>OpenRay</title>
         <item>
+            <title>0.1.1</title>
+            <pubDate>Sun, 29 Nov 2026 21:22:02 +0000</pubDate>
+            <sparkle:version>34</sparkle:version>
+            <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[### Fixed
+
+- An app's hotkey toggles the app: pressed while the app is in front, it now
+  hides the app, as ⌘H does, and the next press brings it back. The second
+  press did nothing before.
+]]></description>
+            <enclosure url="https://github.com/GabrielDeml/openray/releases/download/v0.1.1/OpenRay-0.1.1.zip" length="5749250" type="application/octet-stream" sparkle:edSignature="MXf4lz1II89lWtoHbHWxvwG3hPIjs8j2K/fde/BgidW0Wj5ybQ3bW4zywY223r78swao0wpXIRWQY2vqAag+Bg=="/>
+        </item>
+        <item>
             <title>0.1.0</title>
             <pubDate>Tue, 24 Nov 2026 14:53:05 +0000</pubDate>
             <sparkle:version>30</sparkle:version>
