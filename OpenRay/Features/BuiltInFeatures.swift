@@ -14,6 +14,7 @@ enum BuiltInFeatures {
             WindowManagementFeature(),
             QuicklinksFeature(),
             SnippetsFeature(),
+            EmojiFeature(),
             FileSearchFeature(),
             ScriptsFeature(),
             CalculatorFeature(),

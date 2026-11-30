@@ -10,7 +10,7 @@ public struct ItemID: RawRepresentable, Hashable, Sendable, Codable {
     }
 
     public enum Namespace: String, Sendable, CaseIterable {
-        case app, system, command, quicklink, script, file, clip, snippet
+        case app, system, command, quicklink, script, file, clip, snippet, emoji
     }
 
     public init(_ namespace: Namespace, _ local: String) {
@@ -55,6 +55,10 @@ extension ItemID {
     public static func clip(rowID: Int64) -> ItemID { ItemID(.clip, String(rowID)) }
 
     public static func snippet(_ id: UUID) -> ItemID { ItemID(.snippet, id.uuidString) }
+
+    /// An emoji as the picker shows it without a skin tone, such as `emoji:👍`. Every tone of
+    /// an emoji shares the one ID.
+    public static func emoji(_ character: String) -> ItemID { ItemID(.emoji, character) }
 }
 
 /// Identifies an action among the actions of one item or screen.

@@ -16,7 +16,8 @@ private enum AboutLinks {
     static let repository = URL(string: "https://github.com/GabrielDeml/openray")!
 }
 
-/// A library that ships inside OpenRay, and the file in the bundle that holds its licence.
+/// A library or a set of data that ships inside OpenRay, and the file in the bundle that holds
+/// its licence.
 private struct Acknowledgement: Identifiable {
     let name: String
     /// Without its extension, `.txt`. The files are in `OpenRay/Resources/Licenses`.
@@ -26,14 +27,17 @@ private struct Acknowledgement: Identifiable {
 }
 
 /// Settings › About: the version, that OpenRay is open source, and the licences of the code
-/// it ships with (docs/DESIGN.md §4.3.5, §5.2).
+/// and data it ships with (docs/DESIGN.md §4.3.5, §5.2).
 struct AboutSettingsView: View {
-    // Each file is the library's own LICENSE at the pinned version, byte for byte. Replace it
+    // Each library's file is its own LICENSE at the pinned version, byte for byte. Replace it
     // when the pin changes. Sparkle's also holds the notices of the code Sparkle bundles
     // (bsdiff, sais-lite, Ed25519 and SUSignatureVerifier), which have to be reproduced too.
+    // The emoji names and keywords come from Unicode's emoji list and CLDR, whose licence is
+    // https://www.unicode.org/license.txt, copied as it is.
     private static let acknowledgements = [
         Acknowledgement(name: "GRDB.swift", licenseFile: "GRDB-LICENSE"),
         Acknowledgement(name: "Sparkle", licenseFile: "Sparkle-LICENSE"),
+        Acknowledgement(name: "Unicode emoji data and CLDR", licenseFile: "Unicode-LICENSE"),
     ]
 
     var body: some View {
@@ -59,7 +63,7 @@ struct AboutSettingsView: View {
             } header: {
                 Text("Acknowledgements")
             } footer: {
-                Text("OpenRay is built with these open-source libraries. Thank you.")
+                Text("OpenRay is built with these open-source libraries and data. Thank you.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
