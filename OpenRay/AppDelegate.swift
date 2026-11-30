@@ -88,7 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .launcher:
                 hotKeyPressed(at: eventTime)
             case .command(let id):
-                commandHotKeyPressed(for: id)
+                commandHotKeyPressed(for: id, at: eventTime)
             }
         }
         launcherHotKey.registerAtLaunch()
@@ -293,12 +293,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Runs the item as Return on it in root search would. Onboarding is not asked: only the
     /// launcher's hotkey is the answer to its "try your hotkey" step.
-    private func commandHotKeyPressed(for id: ItemID) {
+    private func commandHotKeyPressed(for id: ItemID, at eventTime: TimeInterval) {
         // Both are nil in the moment before the database is open. No hotkey of a command is
         // registered that early, so there is nothing to lose.
         guard let commandHotKeys, let commandHotKeyRunner else { return }
         // A press can still be on its way when its item goes or is disabled.
         guard let item = commandHotKeys.item(pressedFor: id) else { return }
+        launcher?.commandHotKeyPressed(at: eventTime)
         Task { await commandHotKeyRunner.press(item) }
     }
 

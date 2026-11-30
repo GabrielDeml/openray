@@ -18,6 +18,9 @@ public struct KeyRouter: Sendable {
         public var searchFieldHidden: Bool
         /// Whether this press is the key repeating because it is held down.
         public var keyIsRepeating: Bool
+        /// Whether the screen on top moves its selection with ← and →, as a grid does. They
+        /// move the caret in the search field everywhere else.
+        public var sidewaysArrowsMoveSelection: Bool
 
         public init(
             actionPanelOpen: Bool = false,
@@ -27,7 +30,8 @@ public struct KeyRouter: Sendable {
             selectedItemShortcuts: [KeyChord: ActionID] = [:],
             hasMarkedText: Bool = false,
             searchFieldHidden: Bool = false,
-            keyIsRepeating: Bool = false
+            keyIsRepeating: Bool = false,
+            sidewaysArrowsMoveSelection: Bool = false
         ) {
             self.actionPanelOpen = actionPanelOpen
             self.confirmationOpen = confirmationOpen
@@ -37,6 +41,7 @@ public struct KeyRouter: Sendable {
             self.hasMarkedText = hasMarkedText
             self.searchFieldHidden = searchFieldHidden
             self.keyIsRepeating = keyIsRepeating
+            self.sidewaysArrowsMoveSelection = sidewaysArrowsMoveSelection
         }
 
         public init(
@@ -44,7 +49,8 @@ public struct KeyRouter: Sendable {
             selectedItemShortcuts: [KeyChord: ActionID] = [:],
             hasMarkedText: Bool = false,
             searchFieldHidden: Bool = false,
-            keyIsRepeating: Bool = false
+            keyIsRepeating: Bool = false,
+            sidewaysArrowsMoveSelection: Bool = false
         ) {
             self.init(
                 actionPanelOpen: state.actionPanel != nil,
@@ -54,7 +60,8 @@ public struct KeyRouter: Sendable {
                 selectedItemShortcuts: selectedItemShortcuts,
                 hasMarkedText: hasMarkedText,
                 searchFieldHidden: searchFieldHidden,
-                keyIsRepeating: keyIsRepeating
+                keyIsRepeating: keyIsRepeating,
+                sidewaysArrowsMoveSelection: sidewaysArrowsMoveSelection
             )
         }
     }
@@ -103,10 +110,12 @@ public struct KeyRouter: Sendable {
     /// field. An action with ⌘C would take Copy away from the field.
     public func reserves(_ chord: KeyChord) -> Bool {
         if isQuit(chord) || isEditingChord(chord) { return true }
-        // Delete is the launcher's only on a screen with an empty field. It is reserved
-        // everywhere, so that a shortcut does not work in one place and not in another.
-        let onAScreenWithAnEmptyField = Context(queryIsEmpty: true, depth: 1)
-        return launcherKeyIntent(for: chord, in: onAScreenWithAnEmptyField) != nil
+        // Delete is the launcher's only on a screen with an empty field, and ← and → (with ⌃B
+        // and ⌃F) only on a screen that moves sideways. They are reserved everywhere, so that a
+        // shortcut does not work in one place and not in another.
+        let onAGridWithAnEmptyField = Context(
+            queryIsEmpty: true, depth: 1, sidewaysArrowsMoveSelection: true)
+        return launcherKeyIntent(for: chord, in: onAGridWithAnEmptyField) != nil
     }
 
     private func isQuit(_ chord: KeyChord) -> Bool {
@@ -167,6 +176,8 @@ public struct KeyRouter: Sendable {
             case VirtualKey.escape: return .escape
             case VirtualKey.upArrow: return .moveSelection(-1)
             case VirtualKey.downArrow: return .moveSelection(1)
+            case VirtualKey.leftArrow: return sidewaysMove(-1, in: context)
+            case VirtualKey.rightArrow: return sidewaysMove(1, in: context)
             case VirtualKey.returnKey, VirtualKey.keypadEnter:
                 // Return acts once for each press. Held a moment too long on "Search
                 // Snippets", its repeat would land on the list that the press brought up and
@@ -190,6 +201,13 @@ public struct KeyRouter: Sendable {
         case [.control]:
             if chord.types("p", ansiKeyCode: VirtualKey.ansiP) { return .moveSelection(-1) }
             if chord.types("n", ansiKeyCode: VirtualKey.ansiN) { return .moveSelection(1) }
+            // ⌃B and ⌃F are ← and → as ⌃P and ⌃N are ↑ and ↓, in the field editor too.
+            if chord.types("b", ansiKeyCode: VirtualKey.ansiB) {
+                return sidewaysMove(-1, in: context)
+            }
+            if chord.types("f", ansiKeyCode: VirtualKey.ansiF) {
+                return sidewaysMove(1, in: context)
+            }
             return nil
         case [.command]:
             if chord.types("k", ansiKeyCode: VirtualKey.ansiK) { return .toggleActionPanel }
@@ -205,6 +223,18 @@ public struct KeyRouter: Sendable {
         default:
             return nil
         }
+    }
+
+    /// ← and → and their ⌃B and ⌃F, which move the caret unless the screen on top moves its
+    /// selection with them. The field then does without plain ← and →; ⇧, ⌥ and ⌘ with an
+    /// arrow still select and move by word or to the ends there.
+    private func sidewaysMove(_ steps: Int, in context: Context) -> LauncherIntent? {
+        // While the action panel is open the field holds the panel's filter, and the arrows
+        // stay its editing keys.
+        if context.sidewaysArrowsMoveSelection && !context.actionPanelOpen {
+            return .moveSelectionSideways(steps)
+        }
+        return nil
     }
 
     /// The action of the selected item whose shortcut the chord triggers.

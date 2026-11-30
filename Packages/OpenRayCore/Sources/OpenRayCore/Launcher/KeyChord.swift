@@ -51,12 +51,15 @@ public enum VirtualKey {
     public static let escape: UInt16 = 0x35  // kVK_Escape
     public static let keypadEnter: UInt16 = 0x4C  // kVK_ANSI_KeypadEnter
     public static let leftArrow: UInt16 = 0x7B  // kVK_LeftArrow
+    public static let rightArrow: UInt16 = 0x7C  // kVK_RightArrow
     public static let downArrow: UInt16 = 0x7D  // kVK_DownArrow
     public static let upArrow: UInt16 = 0x7E  // kVK_UpArrow
 
     public static let ansiA: UInt16 = 0x00  // kVK_ANSI_A
+    public static let ansiB: UInt16 = 0x0B  // kVK_ANSI_B
     public static let ansiC: UInt16 = 0x08  // kVK_ANSI_C
     public static let ansiE: UInt16 = 0x0E  // kVK_ANSI_E
+    public static let ansiF: UInt16 = 0x03  // kVK_ANSI_F
     public static let ansiH: UInt16 = 0x04  // kVK_ANSI_H
     public static let ansiK: UInt16 = 0x28  // kVK_ANSI_K
     public static let ansiM: UInt16 = 0x2E  // kVK_ANSI_M

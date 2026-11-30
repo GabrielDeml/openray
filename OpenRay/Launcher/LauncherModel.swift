@@ -167,6 +167,14 @@ final class LauncherModel {
         ActionShortcuts.shortcuts(of: currentActions)
     }
 
+    /// Whether ← and → move the selection of the screen on top, for `KeyRouter`. Only while
+    /// the screen takes keys, which it does not under the action panel or a confirmation, nor
+    /// while one of its actions runs.
+    var sidewaysArrowsMoveSelection: Bool {
+        guard let screen = customScreenTakingKeys else { return false }
+        return screen.spec.takesSidewaysArrows
+    }
+
     /// The rows of the open action panel, in the order the reducer holds them.
     var actionPanelRows: [ActionPanelRow] {
         guard let panel = state.actionPanel else { return [] }
@@ -258,7 +266,8 @@ final class LauncherModel {
     /// reports back to the reducer is not a screen's to stop.
     private static func isOfferedToScreens(_ intent: LauncherIntent) -> Bool {
         switch intent {
-        case .moveSelection, .activateIndex, .performPrimary, .tabComplete, .back, .escape:
+        case .moveSelection, .moveSelectionSideways, .activateIndex, .performPrimary,
+            .tabComplete, .back, .escape:
             return true
         case .willShow, .didHide, .queryChanged, .performAction, .toggleActionPanel,
             .openSettings, .push, .resultsArrived, .screenRowsChanged, .actionPanelRowsChanged,

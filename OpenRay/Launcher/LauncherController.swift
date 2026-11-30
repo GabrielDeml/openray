@@ -17,6 +17,9 @@ final class LauncherController: NSObject, NSWindowDelegate, LauncherShell, HotKe
     /// Counts every `show()`. A command's hotkey whose action ends late tells by it whether
     /// the launcher on screen is still the one that was there at the press.
     private(set) var launcherShowCount = 0
+    /// When a command's hotkey was last pressed, on the clock of `GetCurrentEventTime()`. A
+    /// screen that the press opens is measured from it, as the launcher's hotkey is.
+    private var lastCommandHotKeyPress: TimeInterval?
 
     init(model: LauncherModel, focusRestorer: FocusRestorer) {
         self.focusRestorer = focusRestorer
@@ -57,6 +60,15 @@ final class LauncherController: NSObject, NSWindowDelegate, LauncherShell, HotKe
         toggle()
     }
 
+    /// Notes the time of a press of a command's hotkey. Whether the press shows a screen is
+    /// known only when its action has run, so `showLauncher(on:)` begins the measurement.
+    ///
+    /// - Parameter eventTime: When the hotkey was pressed, on the clock of
+    ///   `GetCurrentEventTime()`.
+    func commandHotKeyPressed(at eventTime: TimeInterval) {
+        lastCommandHotKeyPress = eventTime
+    }
+
     func toggle() {
         if isVisibleAndKey {
             hide()
@@ -66,14 +78,30 @@ final class LauncherController: NSObject, NSWindowDelegate, LauncherShell, HotKe
     }
 
     func show() {
+        show(on: nil)
+    }
+
+    /// - Parameter screen: The screen to open on; nil for root search.
+    private func show(on screen: ScreenRequest?) {
         launcherShowCount += 1
+        // A press is measured by the first show after it and no later one. A screen pushed
+        // after a confirmation the press asked for would otherwise count the time the user
+        // took to answer.
+        lastCommandHotKeyPress = nil
         focusRestorer.recordFrontmostApp()
         // `FocusRestorer` may have hidden OpenRay, which keeps its windows off screen.
         if NSApp.isHidden {
             NSApp.unhideWithoutActivation()
         }
         placePanel()
+        // Starts over at root search, also when the panel was already up, so a screen pushed
+        // now is the only one on the stack.
         model.apply(.willShow)
+        if let screen {
+            // Before the panel is ordered front: ordering it front lays it out, and root
+            // search would be laid out only to be replaced by the screen.
+            model.apply(.push(screen))
+        }
         panel.makeKeyAndOrderFront(nil)
         latency.endAtNextFrame(.hotkeyToFirstFrame)
     }
@@ -175,10 +203,13 @@ final class LauncherController: NSObject, NSWindowDelegate, LauncherShell, HotKe
     }
 
     func showLauncher(on screen: ScreenRequest) {
-        // `show()` starts over at root search, also when the panel was already up, so the
-        // screen is the only one on the stack.
-        show()
-        model.apply(.push(screen))
+        // Only a command's hotkey asks for this, so the screen answers the last press. The
+        // interval begins late, after the action has run, but its end message counts from
+        // the press.
+        if let pressTime = lastCommandHotKeyPress {
+            latency.begin(.hotkeyToFirstFrame, eventAge: GetCurrentEventTime() - pressTime)
+        }
+        show(on: screen)
     }
 
     func showLauncher(replacingQueryWith text: String) {
