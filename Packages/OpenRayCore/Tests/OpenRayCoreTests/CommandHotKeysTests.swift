@@ -517,6 +517,25 @@ import Testing
         #expect(!hotKeys.canHaveHotKey(.file(path: "/tmp/report.pdf")))
     }
 
+    // What a recorder in Settings asks before it lets itself be clicked.
+    @Test func hotKeyCanBeRecordedOnceTheHotKeysAreReadAndTheItemIsThere() async {
+        #expect(!hotKeys.canRecordHotKey(for: safari))
+
+        hotKeys.update(items: [safariItem], overrides: CommandOverrides())
+        #expect(!hotKeys.canRecordHotKey(for: safari))
+
+        await hotKeys.load()
+        #expect(hotKeys.canRecordHotKey(for: safari))
+        #expect(!hotKeys.canRecordHotKey(for: notes))
+    }
+
+    // Its hotkey is stored for when it is enabled, so the recorder has to take it.
+    @Test func hotKeyCanBeRecordedForADisabledItem() async {
+        await launch(with: [notesItem], overrides: disabling(notes))
+
+        #expect(hotKeys.canRecordHotKey(for: notes))
+    }
+
     @Test func titleIsKnownOnlyForAnItemTheSourcesYielded() async {
         await launch(with: [safariItem])
 

@@ -25,7 +25,7 @@ struct HotKeyRecorderTarget {
         _ item: ItemID, title: String, commandHotKeys: CommandHotKeys
     ) -> HotKeyRecorderTarget {
         HotKeyRecorderTarget(
-            accessibilityLabel: String(localized: "Hotkey of \(title)"),
+            accessibilityLabel: commandAccessibilityLabel(title: title),
             current: { commandHotKeys.hotKey(for: item) },
             record: { key in
                 Task { await commandHotKeys.assign(key, to: item) }
@@ -33,6 +33,10 @@ struct HotKeyRecorderTarget {
             delete: {
                 Task { await commandHotKeys.clear(item) }
             })
+    }
+
+    static func commandAccessibilityLabel(title: String) -> String {
+        String(localized: "Hotkey of \(title)")
     }
 }
 
@@ -56,6 +60,19 @@ final class HotKeyRecorderView: NSView {
     private var heldModifiers: HotKey.Modifiers = []
     /// Why the last chord typed while recording was refused, shown until the next one is begun.
     private var refusal: String?
+    /// False while a chord recorded here would go nowhere. Only the recorder of a command is
+    /// ever switched off, by its row (`CommandHotKeyRecorder.isEnabled`). The view then shows
+    /// the hotkey dimmed and takes neither a click nor the keyboard.
+    var isEnabled = true {
+        didSet {
+            if isEnabled == oldValue { return }
+            if !isEnabled {
+                stopRecording()
+            }
+            setAccessibilityEnabled(isEnabled)
+            refresh()
+        }
+    }
 
     init(target: HotKeyRecorderTarget, launcherHotKey: LauncherHotKey, width: CGFloat = 150) {
         self.target = target
@@ -111,6 +128,10 @@ final class HotKeyRecorderView: NSView {
             label.stringValue = String(localized: "Record Hotkey")
             label.textColor = .secondaryLabelColor
         }
+        // Switched off, it is not recording, and what it shows is dimmed either way.
+        if !isEnabled {
+            label.textColor = .tertiaryLabelColor
+        }
         setAccessibilityValue(label.stringValue)
         needsDisplay = true
     }
@@ -145,7 +166,7 @@ final class HotKeyRecorderView: NSView {
     // MARK: Starting and stopping
 
     private func startRecording() {
-        guard !isRecording else { return }
+        guard isEnabled, !isRecording else { return }
         isRecording = true
         // Carbon would otherwise consume the current hotkey before this view saw it.
         launcherHotKey.beginRecording()
@@ -180,7 +201,7 @@ final class HotKeyRecorderView: NSView {
 
     // MARK: Input
 
-    override var acceptsFirstResponder: Bool { true }
+    override var acceptsFirstResponder: Bool { isEnabled }
 
     /// The label must never be the hit view. In a row of Settings › Commands the list is a
     /// table view, which keeps a click on a text field in a cell for itself, and the recorder
@@ -191,6 +212,7 @@ final class HotKeyRecorderView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        guard isEnabled else { return }
         window?.makeFirstResponder(self)
         if isRecording {
             stopRecording()
@@ -200,6 +222,7 @@ final class HotKeyRecorderView: NSView {
     }
 
     override func accessibilityPerformPress() -> Bool {
+        guard isEnabled else { return false }
         window?.makeFirstResponder(self)
         startRecording()
         return true
@@ -339,6 +362,9 @@ struct CommandHotKeyRecorder: NSViewRepresentable {
     /// here so that SwiftUI sees a change and calls `updateNSView`. A change arrives a moment
     /// after the recorder has ended, because assigning and clearing are asynchronous.
     let hotKey: HotKey?
+    /// False while `commandHotKeys` would not look at a chord for the item
+    /// (`canRecordHotKey(for:)`).
+    let isEnabled: Bool
     let commandHotKeys: CommandHotKeys
     let launcherHotKey: LauncherHotKey
 
@@ -350,6 +376,10 @@ struct CommandHotKeyRecorder: NSViewRepresentable {
     }
 
     func updateNSView(_ view: HotKeyRecorderView, context: Context) {
+        // The title can change under a view that stays: a quicklink is renamed from its row.
+        let label = HotKeyRecorderTarget.commandAccessibilityLabel(title: title)
+        view.setAccessibilityLabel(label)
+        view.isEnabled = isEnabled
         view.refresh()
     }
 }

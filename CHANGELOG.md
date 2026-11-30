@@ -19,12 +19,20 @@ release.
   it, move with the arrow keys, and press Return to paste the selected emoji
   into the app you came from, or ⌘Return to copy it. ⌘K also has Copy Emoji
   Name and Copy Code Points. The emoji you pick most are at the top of the
-  grid and come first when you search. Choose a skin tone in Settings › Emoji; it is
-  used for every emoji that has tones, and families stay yellow. Give Search
-  Emoji a hotkey in Settings › Commands to open the grid from any app, and
-  Esc takes you back to that app. Pasting or copying an emoji replaces what
-  was on your clipboard. Pasting directly needs the Accessibility permission;
-  without it the emoji is copied for you to paste with ⌘V.
+  grid and come first when you search. Choose a skin tone in Settings ›
+  Emoji; it is used for every emoji that has tones, and families stay yellow.
+  Give Search Emoji a hotkey in Settings › Commands to open the grid from any
+  app, and Esc takes you back to that app. Pasting or copying an emoji
+  replaces what was on your clipboard. Pasting directly needs the
+  Accessibility permission; without it the emoji is copied for you to paste
+  with ⌘V.
+
+### Changed
+
+- A quicklink's hotkey can be set where the quicklink is: each row of
+  Settings › Commands › Quicklinks has the hotkey field, beside Edit and
+  Delete. Until now it was only in the Items list. A quicklink that is
+  disabled there says so on its row.
 
 ## [0.1.1] - 2026-11-29
 

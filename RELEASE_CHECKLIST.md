@@ -765,6 +765,17 @@ permission.
 - [ ] Clearing. The × removes the hotkey: the field says "Record Hotkey",
   the chord reaches other apps again, and another command can be given it.
   Delete while recording does the same.
+- [ ] On a quicklink's row. Settings › Commands › Quicklinks: every row has
+  the hotkey field between the link and Edit, and the row is not too narrow
+  for the name. Record a chord there: pressing it opens the quicklink, and
+  the quicklink's row in the Items list shows the same chord. Clear it in
+  either list: it is gone from both. Record a chord that another command
+  has: the red line under the quicklink's row names that command. Untick
+  "Enabled" for the quicklink in Items: its row here says that it is
+  disabled. Rename it with Edit: VoiceOver names the field by the new name.
+  Add a quicklink: its field can be clicked as soon as you can reach it.
+  Open Settings right after starting OpenRay: is any hotkey field dimmed
+  for longer than a blink, and does it take a click once it is not?
 - [ ] Switched off, hidden, gone. Untick "Enabled" on a command with a
   hotkey: the hotkey does nothing and the field still shows the chord. Tick
   it again: it works. Untick "In Search": the hotkey still works. Give a
