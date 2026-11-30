@@ -1,7 +1,8 @@
 # Dependencies
 
-OpenRay ships with two libraries it did not write. Both are pinned to an exact
-version, and both licence texts are shown in Settings › About.
+OpenRay ships with two libraries and one set of data it did not write. All
+three are pinned to an exact version, and all three licence texts are shown
+in Settings › About.
 
 | | GRDB.swift | Sparkle |
 |---|---|---|
@@ -16,6 +17,18 @@ version, and both licence texts are shown in Settings › About.
 The project's `Package.resolved` is
 `OpenRay.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`.
 
+The data is not a package, and no package manager resolves it:
+
+| | Unicode emoji data and CLDR |
+|---|---|
+| Source | Unicode's `emoji-test.txt` (<https://www.unicode.org/Public/18.0.0/emoji/emoji-test.txt>) and CLDR's English `annotations.json` and `annotationsDerived.json` (<https://github.com/unicode-org/cldr-json>, tag `49.0.0`) |
+| Version | Emoji 18.0.0 and CLDR 49.0.0, exactly |
+| Licence | Unicode License V3 |
+| Pinned in | `Scripts/update-emoji-data.sh` |
+| Shipped as | `Packages/OpenRayCore/Sources/OpenRayCore/Resources/emoji.tsv`, which the script generates and which is committed |
+| Used by | `OpenRayCore`'s emoji picker, read from Core's resource bundle at launch |
+| Licence text in the app | `OpenRay/Resources/Licenses/Unicode-LICENSE.txt` |
+
 ## Why each is there
 
 **GRDB.swift** is how OpenRay talks to SQLite: a connection pool, migrations,
@@ -29,6 +42,14 @@ update, installs it and restarts the app. Writing an updater is security work
 that an app should not do for itself. Only
 `OpenRay/System/SparkleUpdater.swift` imports it, and `OpenRayCore` does not
 depend on it.
+
+**Unicode emoji data and CLDR** are where the emoji picker's emoji come from:
+Unicode's list gives every emoji with its group, its name and its skin
+tones, and CLDR gives the English keywords it is found by. They are the
+standard, and 1,923 emoji with their names, tones and keywords are not
+something to write out by hand. Nothing of them is code. Nothing is
+downloaded when OpenRay is built or run: the script downloads the three
+files when someone runs it, and the generated file is what ships.
 
 ## Changing a version
 
@@ -64,6 +85,23 @@ For Sparkle:
 
 For either, change the version in this file and in the table of section 5.2
 of [docs/DESIGN.md](docs/DESIGN.md), and run the tests and both builds.
+
+For the emoji data:
+
+1. Change `unicode_version` and `cldr_version` in
+   `Scripts/update-emoji-data.sh`.
+2. Run `Scripts/update-emoji-data.sh`. It downloads the three files into a
+   temporary folder, runs `Scripts/emoji-data.swift` on them and writes
+   `emoji.tsv`, and it stops without touching the file when the new data
+   breaks one of the generator's rules, saying which line of which file.
+3. Read the difference in `emoji.tsv` before committing it. The test
+   `bundledFileHasEveryEmojiOnceAndFiveTonesForEveryTonedOne` in
+   `EmojiCatalogTests` expects the number of emoji with skin tones, 332 for
+   Emoji 18.0, and has to be told the new number.
+4. Copy <https://www.unicode.org/license.txt> over `Unicode-LICENSE.txt` if
+   it has changed.
+5. Change the versions in this file and in section 5.2 of the design, and
+   the version named in section 4.12 there.
 
 ## Adding one
 

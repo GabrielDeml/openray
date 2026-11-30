@@ -34,6 +34,20 @@ was not launched. Their checks are under "New in milestone 9" in section 4,
 and the one thing their first release fixes for good, the table they are
 stored in, is in section 1.
 
+Milestone 10 has added the emoji picker, built the same way. Afterwards an
+optimised build was run once to time it and to take pictures of its own
+panel, in which the grid, the selection, scrolling, the searches "heart" and
+"flag un", the empty state and the action panel were seen; the glass behind
+the panel is not in such pictures. The times were taken inside the app, from
+the call that shows the panel to the end of a forced display, and not as
+frames on screen. No emoji was pasted, nothing was clicked, the Emoji pane
+was not opened, VoiceOver was not run and no real hotkey was pressed. What
+ran besides is the tests, the benchmarks, both builds, the script that makes
+the emoji data, and the check of which emoji the system font draws, on its
+own on macOS 27.0.1. Its checks are under "New in milestone 10" in
+section 4, and the two values its first release fixes for good, the IDs of
+its picks and the skin tone preference, are in section 1.
+
 Work through sections 1 and 2 once. Sections 3 and 4 are for every release.
 
 ## 1. Confirm before the first tag
@@ -124,6 +138,15 @@ old identifier.
   `Packages/OpenRayCore/Sources/OpenRayCore/Storage/AppDatabase.swift` before
   that release. Nothing else of milestone 9 is fixed by a release: it adds
   no preference and no new kind of ID.
+- [ ] **Emoji picker: what its first release fixes.** It adds no table and no
+  migration, but two values that installed copies keep. The IDs its picks
+  are stored under: `emoji:` and the emoji without a skin tone, fully
+  qualified as Unicode lists it (`emoji:❤️` with its U+FE0F), one ID for
+  every tone of an emoji. And the `emoji.skinTone` preference, a string of
+  `standard`, `light`, `mediumLight`, `medium`, `mediumDark` or `dark`
+  (design §4.2.1, §4.3.4, §4.12). To change either, do so before that
+  release, in `Packages/OpenRayCore/Sources/OpenRayCore/Emoji` and
+  `Packages/OpenRayCore/Sources/OpenRayCore/CommandModel/Identifiers.swift`.
 - [ ] **Lock Screen: keep it or take it out** (item 8). It ships only if the
   check in section 4 shows that it locks the screen. If it does not, remove
   the command (`lockScreen` in `SystemCommandSource`, `SystemControl` and
@@ -475,6 +498,111 @@ was built without launching the app, sending an Apple event, raising a
 permission prompt or calling the Claude API. The numbers in brackets are the
 open questions of section 8 of the design; settle each there once it has an
 answer.
+
+### New in milestone 10
+
+The emoji picker (design §4.12) was built without launching OpenRay and
+has since been seen only in pictures an optimised build took of its own
+panel: no paste, no click, no pane, no VoiceOver and no real hotkey press. The numbers in brackets are the items of section 8 that a
+check answers part of.
+
+Before you start, give Search Emoji a hotkey in Settings › Commands, such as
+⌃⌥E, and grant OpenRay the Accessibility permission, which pasting needs.
+Have TextEdit open with a new document.
+
+- [ ] Opening by hotkey [41]. In TextEdit, press the hotkey: the launcher
+  opens on the grid, "Search emoji…" is in the field and the field has the
+  keyboard, the first emoji is selected and its name is in the line under
+  the grid. Does it come up as fast as the launcher does on its own hotkey?
+  In Instruments, under Points of Interest, find the `hotkeyToFirstFrame`
+  interval of the press and read the time in its end message, once right
+  after OpenRay started and once warm, against the 200 ms and the 50 ms of
+  design §4.1.9. Press a window command's hotkey too: it leaves no interval
+  behind.
+- [ ] The first frame [37]. Quit OpenRay, start it, wait a few seconds and
+  open the picker: are all the emoji there in the first frame, or do they
+  come in one after another? Then open it on a second display of another
+  scale, if you have one. Open it once within a second of starting OpenRay:
+  the grid is empty for a moment, without a message, and then fills in for
+  what you typed meanwhile.
+- [ ] The grid. Eight columns of equal width, also in the short last row of
+  a group and of a search ("flag united"). The highlight of the selected
+  cell, the group headers and the name under the grid look like part of the
+  panel, and the name lines up with the headers. A part of a row shows at
+  the bottom: with rows of 72 points about four rows fit, and 62 points
+  would fit five. Which is right (design §4.12)?
+- [ ] Typing. "heart" puts ❤️ first, "lol" 😂, "thumbs up" and "thumbs-up"
+  👍, "-1" 👎, "us" and "usa" 🇺🇸, "côte" and "cote d'ivoire" 🇨🇮, "three
+  o'clock" 🕒, and "flag united" shows only the flags
+  with both words. Is the first cell what you expected for a few words of
+  your own? Type "fire" and press ↓ at once: the selection moves among the
+  fire emoji and is not put back on the first one a moment later. Type
+  "fire" and Return at once: 🔥 is pasted. "zzzq" says "No Results", Return
+  does nothing; what does ⌘K show then?
+- [ ] The arrows. → at the end of a row goes to the start of the next, also
+  into the next group, and ← back. ↓ keeps the column, into the next group
+  too, and from above a short last row it lands on that row's last emoji. ←
+  on the first emoji and → on the last stay where they are, and so do ↑ in
+  the first row and ↓ in the last. ⌃B, ⌃F, ⌃P and ⌃N do the same as the
+  arrows. Each press scrolls by one row, and a new search starts at the top.
+  Scroll down to the flags, press Esc and press the hotkey again: the grid
+  opens at the top.
+  ↑ into the first row of a group below the first: does its header show,
+  and does it matter that it does not? In the field, ⇧←, ⌥← and ⌘← still
+  select and move the caret, and plain ← does not move it: is that in the
+  way?
+- [ ] A held arrow [38]. Hold ↓ from the top of the grid down to the flags,
+  and then hold →: the grid keeps up with the key, at the fastest key repeat
+  in System Settings too, and stops on the emoji where you let go.
+- [ ] Return and ⌘↩. Return pastes the selected emoji into TextEdit and the
+  launcher closes. ⌘↩ copies it, the HUD says "Copied to Clipboard", and ⌘V
+  in TextEdit pastes it. ⌘K lists Paste Emoji, Copy Emoji, Copy Emoji Name
+  ("thumbs up" for 👍), Copy Code Points ("U+1F44D") and Change Skin Tone…,
+  which opens Settings › Emoji.
+- [ ] Pasting into other apps [39]. Paste 👍🏽, 👨‍👩‍👧‍👦, 🏳️‍🌈, ❤️,
+  #️⃣ and 🇺🇸 into TextEdit, Terminal, a browser's text field and an Electron
+  app: each arrives whole, as one emoji and not as its pieces. Do it once
+  with the picker opened by its hotkey and once from the launcher. Paste
+  something, then press ⌘V again elsewhere: the clipboard holds the emoji,
+  and what was on it before is gone. Without the Accessibility permission
+  Return copies, and the HUD says "Copied — press ⌘V".
+- [ ] The mouse. A click selects the emoji at once and a double click
+  pastes it. The second click of a double click does nothing you can see.
+- [ ] Frequently Used. Paste a few emoji, some more than once, and open the
+  picker again: "Frequently Used" is at the top, the emoji picked most
+  first, two rows at most. It stays as it is while the picker is open. A
+  search finds a picked emoji first for the word you found it by: pick 🩷
+  for "heart", and "heart" puts it above ❤️ the next time.
+- [ ] Skin tone. In Settings › Emoji choose Medium-Dark: the next time the
+  picker opens, 👍 and 👋 are shown, pasted and copied as 👍🏾 and 👋🏾, and
+  Copy Code Points says "U+1F44D U+1F3FE". 🧑‍🤝‍🧑 has both people in that
+  tone, and 👨‍👩‍👧‍👦 stays yellow. Frequently Used still has the emoji you
+  picked before the change. A picker that was open while you changed it
+  keeps the old tone until it is opened again.
+- [ ] What the system cannot draw [40]. On macOS 27.0.1, search "pickle",
+  "lighthouse" and "meteor": 🫝, 🛙 and 🪋 are not among what they find.
+  They are Emoji 18.0, which that font does not have. On macOS 26, scroll through all nine
+  groups: is there a box, an emoji in two pieces, or a toned emoji that
+  should have tones and has none?
+- [ ] Esc. Opened by its hotkey over TextEdit, Esc closes the launcher, with
+  text in the field too, and the caret is back in TextEdit where it was.
+  Delete on the empty field and ⌘[ do the same. Opened from the launcher
+  (type "emoji" and Return, or Tab on Search Emoji), Esc goes back to root
+  search. With ⌘K open, Esc closes the actions first. Press the hotkey while
+  a picker opened from the launcher is on top: a new picker opens and what
+  you typed is gone. Is that in the way (design §4.12)?
+- [ ] VoiceOver. Each emoji is read by its name ("red heart"), the selected
+  one as selected, the group headers as headings, and VO-Space on an emoji
+  pastes it. After an arrow key the name is announced once the selection
+  rests, not for every cell of a held key. The first emoji is announced as
+  the picker opens, also when you open it by its hotkey, press Esc at once
+  and open it again: is that welcome or in the way?
+- [ ] Settings › Emoji. The pane sits between Snippets and Scripts. The six
+  choices show 👋 in their tone beside the name, the footer about families
+  wraps cleanly, and the note below reads right.
+- [ ] Settings › About. A third acknowledgement, "Unicode emoji data and
+  CLDR", opens on the Unicode licence, and the footer thanks the "libraries
+  and data".
 
 ### New in milestone 9
 

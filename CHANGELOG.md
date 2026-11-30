@@ -12,6 +12,20 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- **Emoji picker.** Search Emoji opens a grid of every emoji your Mac can
+  draw. Type a name or a word such as "heart", "lol" or "thumbs up" to narrow
+  it, move with the arrow keys, and press Return to paste the selected emoji
+  into the app you came from, or ⌘Return to copy it. ⌘K also has Copy Emoji
+  Name and Copy Code Points. The emoji you pick most are at the top of the
+  grid and come first when you search. Choose a skin tone in Settings › Emoji; it is
+  used for every emoji that has tones, and families stay yellow. Give Search
+  Emoji a hotkey in Settings › Commands to open the grid from any app, and
+  Esc takes you back to that app. Pasting or copying an emoji replaces what
+  was on your clipboard. Pasting directly needs the Accessibility permission;
+  without it the emoji is copied for you to paste with ⌘V.
+
 ## [0.1.1] - 2026-11-29
 
 ### Fixed

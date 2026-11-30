@@ -41,12 +41,18 @@ launcher first, so a window command moves the window you are in and a snippet
 is pasted where you are typing. A command that has to ask something first, or
 needs you to type, opens the launcher for just that. Hotkeys for commands are
 the newest part of all, and so far only their tests have run them: no such
-hotkey has been registered with macOS and none has been pressed. Aliases,
-hotkeys for commands, quicklinks, snippets, launch at login, the API key, the
-gap between tiled windows, where Search Files looks, the script folders and
-updates are set up in its settings window, which also shows the version and
-the licences of what OpenRay is built with. A released
-build keeps itself up to date if you let it; a Debug build from source never
+hotkey has been registered with macOS and none has been pressed. Search
+Emoji opens a grid of emoji that you filter by typing a name or a word such
+as "heart" or "lol", with the ones you pick most at the top; the arrow keys
+move through it, Return pastes the selected emoji into the app you came from
+and ⌘Return copies it, in the skin tone you chose. Given a hotkey, it opens
+straight onto the grid. The emoji picker is newer still: it has been opened
+and timed in a build, but no emoji has been pasted from it yet. Aliases, hotkeys for
+commands, quicklinks, snippets, launch at login, the API key, the gap between
+tiled windows, where Search Files looks, the script folders, the skin tone of
+emoji and updates are set up in its settings window, which also shows the
+version and the licences of what OpenRay is built with. A released build
+keeps itself up to date if you let it; a Debug build from source never
 looks for updates.
 
 OpenRay sends no telemetry. [PRIVACY.md](PRIVACY.md) lists what it sends and
@@ -130,10 +136,12 @@ swift test --package-path Packages/OpenRayCore
   model and storage.
 - `Config/` holds the build settings, the entitlements and the Info.plist
   keys that Xcode does not generate.
-- `Scripts/` holds the scripts of the release job, with their tests, and the
-  script that records Claude API responses as test fixtures. Nothing in the
-  build or the tests calls the API; that script does, and only when you run
-  it with a key.
+- `Scripts/` holds the scripts of the release job, with their tests, the
+  script that records Claude API responses as test fixtures, and the two that
+  make the emoji picker's data from Unicode's files. Nothing in the build or
+  the tests calls the API or downloads anything; the fixture script calls the
+  API, and only when you run it with a key, and `update-emoji-data.sh`
+  downloads Unicode's files, and only when you run it.
 - `Casks/` holds the Homebrew cask. The release job copies it to the tap.
 - `docs/` holds the design.
 
@@ -143,7 +151,8 @@ swift test --package-path Packages/OpenRayCore
 - [docs/DESIGN.md](docs/DESIGN.md): how it is built.
 - [CONTRIBUTING.md](CONTRIBUTING.md): building, testing and changing OpenRay.
 - [PRIVACY.md](PRIVACY.md): what leaves your Mac and what is kept on it.
-- [DEPENDENCIES.md](DEPENDENCIES.md): the two libraries OpenRay ships with.
+- [DEPENDENCIES.md](DEPENDENCIES.md): the two libraries and the Unicode data
+  OpenRay ships with.
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release.
 - [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md): how a release is made.
 

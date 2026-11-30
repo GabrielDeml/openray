@@ -14,9 +14,10 @@ account and no server of its own.
 
 OpenRay connects to the network for two things: Quick AI, when you ask it
 something, and updates. A third, quicklinks, hands an address to your browser.
-Nothing else in OpenRay makes a network request. A script you run from
-OpenRay is another matter: it is a program of your own, and what it sends is
-up to it ([Scripts](#scripts) below).
+Nothing else in OpenRay makes a network request: the emoji picker's emoji
+and their names come with the app. A script you run from OpenRay is another
+matter: it is a program of your own, and what it sends is up to it
+([Scripts](#scripts) below).
 
 ### Quick AI
 
@@ -103,23 +104,27 @@ for every script it runs.
 with the two companion files SQLite keeps beside it, holds:
 
 - **What you picked**, so that results you use often rank higher: the app,
-  command, snippet, script or file, how often and how recently. A file is
-  stored as its path, and only once you did something with it from the list
+  command, snippet, script, file or emoji, how often and how recently. A file
+  is stored as its path, and only once you did something with it from the list
   of Search Files: opened it, revealed it, listed the apps that open it,
-  previewed it, copied its path or moved it to the Trash. The app you chose
-  in an Open With list is stored the same way, as the app's path. A script
-  is stored as the path of its file (`script:` and the path) once you ran it
-  or did something else with it from search. A file or folder in the Script
-  Diagnostics list is stored as its path too, once you opened it, revealed
-  it or copied its path from there.
+  previewed it, copied its path or moved it to the Trash. The app you chose in
+  an Open With list is stored the same way, as the app's path. A script is
+  stored as the path of its file (`script:` and the path) once you ran it or
+  did something else with it from search. A file or folder in the Script
+  Diagnostics list is stored as its path too, once you opened it, revealed it
+  or copied its path from there. An emoji is stored as itself, without its
+  skin tone (`emoji:` and the emoji), once you pasted or copied it from Search
+  Emoji; copying its name or its code points does not count. The Frequently
+  Used section of Search Emoji is made from these.
 - **What you had typed when you picked it**: the text of the search field at
   that moment, without capitals or accents and cut to 32 characters, stored
   with the result it led to. This is how "s" learns to mean Safari. That
   covers a calculation whose result you copied or pasted, what you typed into
   Search Snippets when you picked a snippet from its list, what you typed
   into Search Files when you did something with a file from its list, what
-  you typed to find a script, and what you typed into Script Diagnostics
-  when you did something with a file there. It does not cover what you type
+  you typed to find a script, what you typed into Script Diagnostics
+  when you did something with a file there, and what you typed into Search
+  Emoji when you pasted or copied an emoji. It does not cover what you type
   for a script's arguments: that is handed to the script and stored nowhere.
   Nor does it cover text you handed on to a web search or to Quick AI from the
   "Use … with" rows: that text is not stored. Text handed on to Search Files
@@ -169,8 +174,9 @@ which onboarding steps you have seen, the extra folders you added for app
 search, whether the hint about pasting has been shown, the model and effort
 chosen for Quick AI, the gap and the room for Stage Manager that the window
 commands leave, for Search Files where it looks, the folders you chose for
-it and whether the slower search without Spotlight is switched on, and the
-script folders you added, as their paths.
+it and whether the slower search without Spotlight is switched on, the
+script folders you added, as their paths, and the skin tone you chose for
+emoji.
 
 Sparkle keeps its own settings in the same place: whether to check and to
 install automatically, when it last checked, and a version you chose to skip.
@@ -220,23 +226,28 @@ ignored because its command is still running; that line does not name the
 item. The command a press runs logs what it logs when it is run from the
 launcher, as described above. That includes a line when the command fails,
 with the name of OpenRay's action and the error's domain and code. The
-error's text can name a file and is marked private.
+error's text can name a file and is marked private. The emoji picker logs
+one line, when the emoji data that comes with OpenRay cannot be read, with
+the reason; it never logs what you searched for or picked.
 
 ## What is not kept
 
 - **Quick AI threads.** A thread lives in memory. It is gone when OpenRay
   quits, when you start a new chat, and when you come back to it more than a
   quarter of an hour after its last answer.
-- **Your clipboard.** OpenRay writes to the clipboard when you copy or paste
-  a result, and it has no clipboard history. It reads the clipboard in one
-  case: when you paste or copy a snippet whose text contains `{clipboard}`,
-  OpenRay reads the plain text that is on the clipboard at that moment and
-  puts it into the snippet in that place. macOS may ask you before it lets
-  OpenRay read. What was read is not stored and not logged, and a snippet
-  without `{clipboard}` reads nothing. The preview in Settings › Snippets
-  does not read the clipboard either. (A Debug build contains a test window,
-  opened only with a launch argument, that calls the clipboard when one of
-  its buttons is pressed. Released builds do not contain it.)
+- **Your clipboard.** OpenRay writes to the clipboard when you copy or paste a
+  result, an emoji among them, and it has no clipboard history. Writing
+  replaces what was on the clipboard, and OpenRay does not put that back,
+  because it would have to read the clipboard first. The emoji picker never
+  reads it. OpenRay reads the clipboard in one case: when you paste or copy a
+  snippet whose text contains `{clipboard}`, OpenRay reads the plain text that
+  is on the clipboard at that moment and puts it into the snippet in that
+  place. macOS may ask you before it lets OpenRay read. What was read is not
+  stored and not logged, and a snippet without `{clipboard}` reads nothing.
+  The preview in Settings › Snippets does not read the clipboard either. (A
+  Debug build contains a test window, opened only with a launch argument, that
+  calls the clipboard when one of its buttons is pressed. Released builds do
+  not contain it.)
 - **What a script prints.** The output of the script that ran last is kept
   in memory, 4 MB of it at most, so that Show Last Script Output can show
   it. It is gone when the next script is started and when OpenRay quits. It
