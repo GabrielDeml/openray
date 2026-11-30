@@ -129,6 +129,56 @@ import Testing
         #expect(usage.queryUsage[safari] == nil)
     }
 
+    // MARK: Most used
+
+    private let thumbsUp = ItemID.emoji("👍")
+    private let grinning = ItemID.emoji("😀")
+    private let redHeart = ItemID.emoji("❤️")
+
+    @Test func mostUsedComparesTheScoresAsOfNow() {
+        var usage = UsageSnapshot()
+        usage.record(pick: thumbsUp, query: "", at: start)
+        usage.record(pick: thumbsUp, query: "", at: start)
+        usage.record(pick: thumbsUp, query: "", at: start)
+        usage.record(pick: grinning, query: "", at: start + 14 * day)
+
+        // Three picks two weeks old are worth 0.75 now, less than one pick just made.
+        let mostUsed = usage.mostUsed(in: .emoji, limit: 16, at: start + 14 * day)
+
+        #expect(mostUsed == [grinning, thumbsUp])
+    }
+
+    @Test func mostUsedLeavesOutOtherNamespaces() {
+        var usage = UsageSnapshot()
+        usage.record(pick: safari, query: "", at: start)
+        usage.record(pick: safari, query: "", at: start)
+        usage.record(pick: thumbsUp, query: "", at: start)
+
+        #expect(usage.mostUsed(in: .emoji, limit: 16, at: start) == [thumbsUp])
+        #expect(usage.mostUsed(in: .snippet, limit: 16, at: start) == [])
+    }
+
+    @Test func mostUsedOrdersEqualScoresByTheirIDs() {
+        var usage = UsageSnapshot()
+        usage.record(pick: grinning, query: "", at: start)
+        usage.record(pick: redHeart, query: "", at: start)
+        usage.record(pick: thumbsUp, query: "", at: start)
+
+        // U+2764 before U+1F44D before U+1F600, whatever order they were picked in.
+        #expect(usage.mostUsed(in: .emoji, limit: 16, at: start) == [redHeart, thumbsUp, grinning])
+    }
+
+    @Test func mostUsedGivesAtMostTheLimit() {
+        var usage = UsageSnapshot()
+        usage.record(pick: grinning, query: "", at: start)
+        usage.record(pick: thumbsUp, query: "", at: start + day)
+        usage.record(pick: redHeart, query: "", at: start + 2 * day)
+
+        let now = start + 2 * day
+        #expect(usage.mostUsed(in: .emoji, limit: 2, at: now) == [redHeart, thumbsUp])
+        #expect(usage.mostUsed(in: .emoji, limit: 0, at: now) == [])
+    }
+
     // MARK: Stores
 
     @Test func snapshotBuiltFromRowsReadsLikeTheOneThatRecordedThem() {

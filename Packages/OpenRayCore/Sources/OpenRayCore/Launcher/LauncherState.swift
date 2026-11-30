@@ -149,8 +149,8 @@ public struct LauncherState: Equatable, Sendable {
             // The question goes away unanswered: the panel is gone, comes up fresh, or asks
             // something else. That counts as no, and then the intent does what it always does.
             return answerConfirmation(false) + applyToLauncher(intent)
-        case .moveSelection, .activateIndex, .performAction, .tabComplete, .toggleActionPanel,
-            .back, .openSettings, .push:
+        case .moveSelection, .moveSelectionSideways, .activateIndex, .performAction, .tabComplete,
+            .toggleActionPanel, .back, .openSettings, .push:
             // Nothing happens behind the question.
             return []
         case .queryChanged, .resultsArrived, .screenRowsChanged, .actionPanelRowsChanged,
@@ -177,9 +177,9 @@ public struct LauncherState: Equatable, Sendable {
             // for an outcome too. No activation is pending while the top frame waits for an
             // action, so an outcome that meets one is late, and `actionFinished` drops it.
             break
-        case .willShow, .didHide, .queryChanged, .moveSelection, .activateIndex, .performPrimary,
-            .performAction, .tabComplete, .toggleActionPanel, .back, .escape, .openSettings, .push,
-            .actionStarted, .askConfirmation:
+        case .willShow, .didHide, .queryChanged, .moveSelection, .moveSelectionSideways,
+            .activateIndex, .performPrimary, .performAction, .tabComplete, .toggleActionPanel,
+            .back, .escape, .openSettings, .push, .actionStarted, .askConfirmation:
             // The user did something else before the results arrived, or the launcher went
             // away. `.actionStarted` is here because one action runs at a time, so an activation
             // cannot wait behind it, and `.askConfirmation` because nothing may start behind a
@@ -197,6 +197,10 @@ public struct LauncherState: Equatable, Sendable {
             return setFieldText(text)
         case .moveSelection(let delta):
             return moveSelection(by: delta)
+        case .moveSelectionSideways:
+            // The rows here are a list, which has no sideways. A screen whose selection moves
+            // sideways is offered the intent first and takes it.
+            return []
         case .activateIndex(let position):
             return activateRow(at: position)
         case .performPrimary:

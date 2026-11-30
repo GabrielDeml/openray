@@ -20,6 +20,9 @@ public enum Log {
     /// Script commands. The path of a script is always private. Its arguments, what it prints
     /// and the value of every environment variable are never logged.
     public static let scripts = Logger(subsystem: AppInfo.bundleIdentifier, category: "scripts")
+    /// The emoji picker. Only the bundled data is logged about, never what was searched for or
+    /// picked.
+    public static let emoji = Logger(subsystem: AppInfo.bundleIdentifier, category: "emoji")
 }
 
 /// The app's single signposter and the names of its intervals, viewed in Instruments against the

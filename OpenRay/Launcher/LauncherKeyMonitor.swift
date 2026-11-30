@@ -48,7 +48,8 @@ final class LauncherKeyMonitor {
             selectedItemShortcuts: model.currentShortcuts,
             hasMarkedText: searchField.hasMarkedText,
             searchFieldHidden: model.searchBar.isFieldHidden,
-            keyIsRepeating: event.isARepeat)
+            keyIsRepeating: event.isARepeat,
+            sidewaysArrowsMoveSelection: model.sidewaysArrowsMoveSelection)
         guard let intent = router.intent(for: chord, in: context) else {
             return router.swallows(chord, in: context)
         }

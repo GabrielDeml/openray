@@ -397,6 +397,84 @@ import OpenRayCore
         #expect(swallows(ansiA, [], "a", in: hidden))
     }
 
+    // MARK: On a screen that moves sideways
+
+    private let onAGrid = KeyRouter.Context(
+        queryIsEmpty: false, depth: 1, sidewaysArrowsMoveSelection: true)
+
+    @Test func leftAndRightMoveTheSelectionOfAScreenThatTakesThem() {
+        #expect(intent(VirtualKey.leftArrow, in: onAGrid) == .moveSelectionSideways(-1))
+        #expect(intent(VirtualKey.rightArrow, in: onAGrid) == .moveSelectionSideways(1))
+        // Held, they keep moving, as ↑ and ↓ do.
+        var repeating = onAGrid
+        repeating.keyIsRepeating = true
+        #expect(intent(VirtualKey.rightArrow, in: repeating) == .moveSelectionSideways(1))
+    }
+
+    @Test func controlBAndControlFMoveTheSelectionOfAScreenThatTakesThem() {
+        #expect(
+            intent(VirtualKey.ansiB, [.control], "b", in: onAGrid) == .moveSelectionSideways(-1))
+        #expect(
+            intent(VirtualKey.ansiF, [.control], "f", in: onAGrid) == .moveSelectionSideways(1))
+        // What the Russian layout types on the B and F keys.
+        let russianB = intent(VirtualKey.ansiB, [.control], "\u{0438}", in: onAGrid)
+        let russianF = intent(VirtualKey.ansiF, [.control], "\u{0430}", in: onAGrid)
+        #expect(russianB == .moveSelectionSideways(-1))
+        #expect(russianF == .moveSelectionSideways(1))
+    }
+
+    // Everywhere else they move the caret in the search field, as they always have.
+    @Test func leftAndRightAreTheFieldsOnEveryOtherScreen() {
+        let inAList = KeyRouter.Context(queryIsEmpty: false, depth: 1)
+
+        for context in [atRoot, inAList] {
+            #expect(intent(VirtualKey.leftArrow, in: context) == nil)
+            #expect(intent(VirtualKey.rightArrow, in: context) == nil)
+            #expect(intent(VirtualKey.ansiB, [.control], "b", in: context) == nil)
+            #expect(intent(VirtualKey.ansiF, [.control], "f", in: context) == nil)
+            #expect(!swallows(VirtualKey.leftArrow, [], "\u{F702}", in: context))
+        }
+    }
+
+    // The field holds the panel's filter, and the arrows edit it.
+    @Test func leftAndRightAreTheFieldsWhileTheActionPanelIsOpen() {
+        var panelOpen = onAGrid
+        panelOpen.actionPanelOpen = true
+
+        #expect(intent(VirtualKey.leftArrow, in: panelOpen) == nil)
+        #expect(intent(VirtualKey.rightArrow, in: panelOpen) == nil)
+        #expect(intent(VirtualKey.ansiB, [.control], "b", in: panelOpen) == nil)
+        #expect(intent(VirtualKey.ansiF, [.control], "f", in: panelOpen) == nil)
+    }
+
+    @Test func leftAndRightStayWithAComposingInputMethodOnAGrid() {
+        var composing = onAGrid
+        composing.hasMarkedText = true
+
+        #expect(intent(VirtualKey.leftArrow, in: composing) == nil)
+        #expect(intent(VirtualKey.rightArrow, in: composing) == nil)
+        #expect(!swallows(VirtualKey.leftArrow, [], "\u{F702}", in: composing))
+    }
+
+    @Test func leftAndRightDoNotGetPastAConfirmationOnAGrid() {
+        var confirmingOnAGrid = onAGrid
+        confirmingOnAGrid.confirmationOpen = true
+
+        #expect(intent(VirtualKey.leftArrow, in: confirmingOnAGrid) == nil)
+        #expect(intent(VirtualKey.ansiF, [.control], "f", in: confirmingOnAGrid) == nil)
+        #expect(swallows(VirtualKey.leftArrow, [], "\u{F702}", in: confirmingOnAGrid))
+    }
+
+    // ⇧ selects, ⌥ moves by word and ⌘ to the ends of the field, on a grid as anywhere else.
+    @Test func arrowsWithAModifierStillReachTheFieldOnAGrid() {
+        #expect(intent(VirtualKey.leftArrow, [.shift], "\u{F702}", in: onAGrid) == nil)
+        #expect(intent(VirtualKey.rightArrow, [.option], "\u{F703}", in: onAGrid) == nil)
+        #expect(intent(VirtualKey.leftArrow, [.command], "\u{F702}", in: onAGrid) == nil)
+        #expect(intent(VirtualKey.rightArrow, [.control], "\u{F703}", in: onAGrid) == nil)
+        #expect(intent(VirtualKey.ansiF, [.control, .shift], "F", in: onAGrid) == nil)
+        #expect(intent(VirtualKey.ansiB, [.command], "b", in: onAGrid) == nil)
+    }
+
     // MARK: Reserved for the launcher
 
     @Test func chordsOfTheRoutingTableAreReserved() {
@@ -406,6 +484,11 @@ import OpenRayCore
         #expect(reserves(VirtualKey.delete, [], "\u{7F}"))
         #expect(reserves(VirtualKey.downArrow, [], "\u{F701}"))
         #expect(reserves(VirtualKey.ansiN, [.control], "n"))
+        // A grid's, and reserved on every screen.
+        #expect(reserves(VirtualKey.leftArrow, [], "\u{F702}"))
+        #expect(reserves(VirtualKey.rightArrow, [], "\u{F703}"))
+        #expect(reserves(VirtualKey.ansiB, [.control], "b"))
+        #expect(reserves(VirtualKey.ansiF, [.control], "f"))
         #expect(reserves(VirtualKey.ansiK, [.command], "k"))
         #expect(reserves(VirtualKey.ansiDigits[2], [.command], "3"))
         #expect(reserves(VirtualKey.ansiLeftBracket, [.command], "["))
@@ -429,6 +512,7 @@ import OpenRayCore
         #expect(!reserves(VirtualKey.ansiK, [.command, .shift], "k"))
         #expect(!reserves(ansiC, [.command, .shift], "c"))
         #expect(!reserves(VirtualKey.delete, [.command], "\u{7F}"))
+        #expect(!reserves(VirtualKey.rightArrow, [.command], "\u{F703}"))
     }
 
     // MARK: Context from state
@@ -439,6 +523,7 @@ import OpenRayCore
         #expect(context.depth == 0)
         #expect(context.queryIsEmpty)
         #expect(!context.actionPanelOpen)
+        #expect(!context.sidewaysArrowsMoveSelection)
 
         _ = state.apply(
             .push(ScreenRequest(feature: FeatureID(rawValue: "clipboard"), screen: "history")))
@@ -456,8 +541,10 @@ import OpenRayCore
         #expect(!context.confirmationOpen)
 
         _ = state.apply(.askConfirmation(Confirmation(title: "Sure?", confirmTitle: "Yes")))
-        context = KeyRouter.Context(state: state, searchFieldHidden: true)
+        context = KeyRouter.Context(
+            state: state, searchFieldHidden: true, sidewaysArrowsMoveSelection: true)
         #expect(context.confirmationOpen)
         #expect(context.searchFieldHidden)
+        #expect(context.sidewaysArrowsMoveSelection)
     }
 }

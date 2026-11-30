@@ -1,11 +1,13 @@
 #!/bin/bash
 #
-# Tests the release scripts that only read and write text: release-version.sh,
-# changelog-section.sh and update-cask.sh. CI runs it (docs/DESIGN.md §5.4), because the
-# release job that depends on those three runs only when a tag is pushed.
+# Tests the scripts that only read and write text: the release scripts release-version.sh,
+# changelog-section.sh and update-cask.sh, and emoji-data.swift, which makes the emoji
+# picker's data. CI runs it (docs/DESIGN.md §5.4), because the release job that depends on the
+# first three runs only when a tag is pushed, and the generator is run only by hand.
 #
-# It also checks that every script in this folder parses. notarize.sh gets no more than that:
-# running it would send something to Apple.
+# It also checks that every shell script in this folder parses. notarize.sh and
+# update-emoji-data.sh get no more than that: running the one would send something to Apple,
+# and the other downloads.
 #
 # Everything is written to a temporary directory, which is removed at the end.
 #
@@ -284,8 +286,146 @@ expect_failure "a cask without a sha256 line" \
     "$update_cask" 1.2.5 "$sha256" "$work_directory/no-sha256.rb"
 
 
+# emoji-data.swift, on small copies of the three files it reads. They have a toned emoji, a
+# hair style with tones, two people of different tones, a keycap, a flag and the lines the
+# generator leaves out: an unqualified emoji and the Component group.
+
+emoji_data="$scripts/emoji-data.swift"
+emoji_test="$work_directory/emoji-test.txt"
+annotations="$work_directory/annotations.json"
+derived_annotations="$work_directory/annotationsDerived.json"
+
+cat > "$emoji_test" << 'END'
+# emoji-test.txt
+# Version: 99.0
+
+# group: Smileys & Emotion
+
+# subgroup: face-smiling
+1F600                  ; fully-qualified     # 😀 E1.0 grinning face
+263A FE0F              ; fully-qualified     # ☺️ E0.6 smiling face
+263A                   ; unqualified         # ☺ E0.6 smiling face
+1F929                  ; fully-qualified     # 🤩 E5.0 star-struck
+1F519                  ; fully-qualified     # 🔙 E0.6 BACK arrow
+1F468 200D 1F469 200D 1F466 ; fully-qualified # 👨‍👩‍👦 E2.0 family: man, woman, boy
+
+# group: People & Body
+
+# subgroup: hand-fingers-closed
+1F44D                  ; fully-qualified     # 👍 E0.6 thumbs up
+1F44D 1F3FB            ; fully-qualified     # 👍🏻 E1.0 thumbs up: light skin tone
+1F44D 1F3FC            ; fully-qualified     # 👍🏼 E1.0 thumbs up: medium-light skin tone
+1F44D 1F3FD            ; fully-qualified     # 👍🏽 E1.0 thumbs up: medium skin tone
+1F44D 1F3FE            ; fully-qualified     # 👍🏾 E1.0 thumbs up: medium-dark skin tone
+1F44D 1F3FF            ; fully-qualified     # 👍🏿 E1.0 thumbs up: dark skin tone
+
+# subgroup: hands
+1F91D                  ; fully-qualified     # 🤝 E3.0 handshake
+1FAF1 1F3FB 200D 1FAF2 1F3FC ; fully-qualified # 🫱🏻‍🫲🏼 E14.0 handshake: light skin tone, medium-light skin tone
+
+# subgroup: person
+1F468 200D 1F9B0       ; fully-qualified     # 👨‍🦰 E11.0 man: red hair
+1F468 1F3FB 200D 1F9B0 ; fully-qualified     # 👨🏻‍🦰 E11.0 man: light skin tone, red hair
+1F468 1F3FC 200D 1F9B0 ; fully-qualified     # 👨🏼‍🦰 E11.0 man: medium-light skin tone, red hair
+1F468 1F3FD 200D 1F9B0 ; fully-qualified     # 👨🏽‍🦰 E11.0 man: medium skin tone, red hair
+1F468 1F3FE 200D 1F9B0 ; fully-qualified     # 👨🏾‍🦰 E11.0 man: medium-dark skin tone, red hair
+1F468 1F3FF 200D 1F9B0 ; fully-qualified     # 👨🏿‍🦰 E11.0 man: dark skin tone, red hair
+
+# group: Component
+
+# subgroup: skin-tone
+1F3FB                  ; component           # 🏻 E1.0 light skin tone
+
+# group: Symbols
+
+# subgroup: keycap
+0023 FE0F 20E3         ; fully-qualified     # #️⃣ E0.6 keycap: #
+
+# group: Flags
+
+# subgroup: country-flag
+1F1FA 1F1F8            ; fully-qualified     # 🇺🇸 E0.6 flag: United States
+
+#EOF
+END
+
+cat > "$annotations" << 'END'
+{
+  "annotations": {
+    "identity": { "language": "en" },
+    "annotations": {
+      "😀": { "default": ["face", "grin", "grinning", "smile"], "tts": ["grinning face"] },
+      "☺": { "default": ["face", "relaxed", "smile"], "tts": ["smiling face"] },
+      "🤩": { "default": ["star", "struck"], "tts": ["star-struck"] },
+      "🔙": { "default": ["arrow", "back"], "tts": ["BACK arrow"] },
+      "👍": { "default": ["+1", "thumb", "up"], "tts": ["thumbs up"] },
+      "🤝": { "default": ["agreement", "hand", "handshake"], "tts": ["handshake"] },
+      "¤": { "tts": ["currency sign"] }
+    }
+  }
+}
+END
+
+cat > "$derived_annotations" << 'END'
+{
+  "annotationsDerived": {
+    "identity": { "language": "en" },
+    "annotations": {
+      "👨‍🦰": { "default": ["adult", "man", "red hair"], "tts": ["man: red hair"] },
+      "👨‍👩‍👦": { "default": ["boy", "family", "man", "woman"], "tts": ["family: man, woman, boy"] },
+      "#⃣": { "default": ["keycap"], "tts": ["keycap: #"] },
+      "🇺🇸": { "default": ["flag"], "tts": ["flag: United States"] }
+    }
+  }
+}
+END
+
+# Keywords that are words of the name are left out, also when the name has them in capitals or
+# between hyphens or commas; ☺️ is found in CLDR without its U+FE0F;
+# the keycap is left without keywords; the flag gets its country code and the name people use.
+tab=$'\t'
+expect_output "the emoji data of a small list" \
+    "@source${tab}Unicode emoji-test.txt 99.0 and CLDR 1.2.3 annotations. Generated by Scripts/update-emoji-data.sh. Do not edit.
+@group${tab}Smileys & Emotion
+😀${tab}grinning face${tab}grin|smile
+☺️${tab}smiling face${tab}relaxed|smile
+🤩${tab}star-struck${tab}
+🔙${tab}BACK arrow${tab}
+👨‍👩‍👦${tab}family: man, woman, boy${tab}
+@group${tab}People & Body
+👍${tab}thumbs up${tab}+1|thumb${tab}👍🏻 👍🏼 👍🏽 👍🏾 👍🏿
+🤝${tab}handshake${tab}agreement|hand
+👨‍🦰${tab}man: red hair${tab}adult${tab}👨🏻‍🦰 👨🏼‍🦰 👨🏽‍🦰 👨🏾‍🦰 👨🏿‍🦰
+@group${tab}Symbols
+#️⃣${tab}keycap: #${tab}
+@group${tab}Flags
+🇺🇸${tab}flag: United States${tab}us|usa" \
+    swift "$emoji_data" "$emoji_test" "$annotations" "$derived_annotations" 1.2.3
+
+# A toned emoji has all five tones or the data is not made: the picker finds a tone by its
+# place in the list.
+grep -v "thumbs up: dark skin tone" "$emoji_test" > "$work_directory/four-tones.txt"
+expect_failure "an emoji with four of the five tones" \
+    swift "$emoji_data" "$work_directory/four-tones.txt" \
+    "$annotations" "$derived_annotations" 1.2.3
+
+grep -v '"🤝"' "$annotations" > "$work_directory/no-handshake.json"
+expect_failure "an emoji that CLDR has no keywords for" \
+    swift "$emoji_data" "$emoji_test" \
+    "$work_directory/no-handshake.json" "$derived_annotations" 1.2.3
+
+sed 's/^1F600  *;/1F600 /' "$emoji_test" > "$work_directory/no-semicolon.txt"
+expect_failure "a line without its semicolon" \
+    swift "$emoji_data" "$work_directory/no-semicolon.txt" \
+    "$annotations" "$derived_annotations" 1.2.3
+# The line of 😀, which the message has to point at.
+if ! grep -q -w "line 7" "$work_directory/stderr"; then
+    fail "a line without its semicolon: the message does not name line 7"
+fi
+
+
 if [[ $failure_count -gt 0 ]]; then
     echo "$failure_count checks failed." >&2
     exit 1
 fi
-echo "The release scripts pass their tests."
+echo "The scripts pass their tests."

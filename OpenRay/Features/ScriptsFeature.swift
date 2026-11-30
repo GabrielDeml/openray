@@ -120,9 +120,13 @@ final class ScriptsFeature: Feature {
         }
 
         let title = model.run?.script.metadata.title ?? String(localized: "Script Output")
+        // Keyed on the model, so that Show Last Script Output opened by its hotkey over the
+        // same run on the hidden panel starts at the bottom again and does not keep the old
+        // view's scroll position (docs/DESIGN.md §4.1.1).
+        let view = ScriptOutputView(model: model).id(ObjectIdentifier(model))
         return ScreenSpec(
             title: title, searchBar: .hidden,
-            body: .custom(AnyView(ScriptOutputView(model: model)), handleIntent: model.handleIntent)
+            body: .custom(AnyView(view), handleIntent: model.handleIntent)
         )
     }
 }

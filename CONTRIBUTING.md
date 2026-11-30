@@ -110,7 +110,8 @@ swift test --package-path Packages/OpenRayCore
   in-memory stores and fakes in `Tests/OpenRayCoreTests`, or a folder with a
   UUID in its name under the temporary directory, which it removes.
 - `bash Scripts/test-release-scripts.sh` tests the scripts of the release
-  job. CI runs it.
+  job, and runs the generator of the emoji data on small inputs of its own.
+  CI runs it.
 - The benchmarks are a test target of their own and are skipped unless you
   ask for them. They print timings and assert nothing:
 

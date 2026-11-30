@@ -23,6 +23,7 @@ on purpose: people contribute to things they can install.
 | 7 | More built-ins | Window management, Lock Screen, file search on its own "Search Files" screen, snippets | Each ships as its own release |
 | 8 | Script commands | Scripts in a folder show up as commands, running silently or in a full-output view, with up to three text arguments | A shell script dropped in the folder runs from the launcher and shows its output |
 | 9 | Command hotkeys | A global hotkey of its own for any command | A hotkey set in Settings runs its command from any app |
+| 10 | Emoji picker | A grid of emoji searched by name and keyword, with the most used first, a skin tone and paste into the app in front | One hotkey opens the grid over any app, and Return pastes the emoji that typing found into that app |
 
 Milestone 4 has a gate: clipboard history does not start until the pasteboard
 privacy experiment under [Open questions](#open-questions) has been run.
@@ -70,6 +71,29 @@ what a press does to the launcher, all against stand-ins for macOS. That a
 key pressed in another app arrives at all is the first of its manual checks
 in the release checklist. Until this milestone the design listed hotkeys for
 single commands as something OpenRay would not do.
+
+Milestone 10 is built and not released: "Search Emoji" opens a grid of every
+emoji the Mac can draw, filtered by name and keyword as you type, with the
+emoji you pick most at the top, the arrow keys moving in both directions, a
+skin tone chosen in Settings › Emoji, and Return pasting the selected emoji
+into the app you were in. Given a hotkey in Settings › Commands it opens
+straight onto the grid, and Esc then goes back to that app. The emoji and
+their keywords come from Unicode's and CLDR's files, made into a file that
+ships with the app. The Core tests and the benchmarks ran, the app was
+built in Debug and in Release, the generator ran on the downloaded Unicode
+files, and the check of which emoji the system font draws ran on its own on
+macOS 27.0.1. An optimised build was then run to time the picker and to
+take pictures of its own panel: the grid, the selection, scrolling, the
+searches "heart" and "flag un", the empty state and the action panel were
+seen, and opening it took 26 to 45 ms from the call that shows the panel to
+the end of a forced display, timed inside the app and not as frames on
+screen. No emoji has been pasted, nothing
+clicked, no real hotkey pressed, and neither VoiceOver nor the Emoji pane
+tried, so its test, one hotkey that opens the grid and a Return that
+pastes, has not been met by a person yet. Seeing it
+is a block of manual checks in the release checklist. For the grid the
+launcher learnt something new: until this milestone ← and → only ever moved
+the caret in the search field, and a screen can now take them.
 
 ## Built ahead of the feature that needs it
 
@@ -121,6 +145,11 @@ later milestones extend them and never replace them.
 - Currency conversion in the calculator
 - Key sequences and hotkey layers, hotkeys that work only in certain apps,
   and changing the launcher's own keys
+- Emoji in the main search list, symbols that are not emoji, pinned emoji,
+  a category menu, a skin tone for a single paste, pasting several emoji
+  without the picker closing, keywords of your own, `:shortcodes:`, putting
+  the previous clipboard back after a paste, and emoji names in other
+  languages
 
 ## Open questions
 

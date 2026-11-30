@@ -21,6 +21,15 @@ import OpenRayCore
         #expect(ItemID.file(path: "/Users/me/report.pdf").rawValue == "file:/Users/me/report.pdf")
         #expect(ItemID.clip(rowID: 4182).rawValue == "clip:4182")
         #expect(ItemID.snippet(uuid).rawValue == "snippet:6F1C2D3E-0000-4000-8000-00000000ABCD")
+        #expect(ItemID.emoji("👍").rawValue == "emoji:👍")
+    }
+
+    @Test func emojiIDGivesBackTheEmojiWithEveryCodePoint() {
+        // The keycap's U+FE0F and U+20E3 are part of it; without them it is a number sign.
+        let id = ItemID(rawValue: "emoji:#️⃣")
+        #expect(id.namespace == .emoji)
+        #expect(id.local == "#️⃣")
+        #expect(id.local.unicodeScalars.count == 3)
     }
 
     @Test func namespaceAndLocalPartSplitAtTheFirstColon() {

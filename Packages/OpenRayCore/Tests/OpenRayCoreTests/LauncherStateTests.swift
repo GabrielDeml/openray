@@ -278,6 +278,18 @@ extension LauncherState {
         #expect(state.apply(.moveSelection(-1)) == [])
         #expect(state.top.selection == nil)
     }
+
+    // Only a screen whose selection moves sideways acts on the intent, and it takes it before
+    // the reducer sees it. The rows here are a list.
+    @Test func movingSidewaysLeavesTheRowsAndTheSelectionAlone() {
+        var state = LauncherState()
+        state.search("s", finds: rows("a", "b", "c"))
+        let before = state
+
+        #expect(state.apply(.moveSelectionSideways(1)) == [])
+        #expect(state.apply(.moveSelectionSideways(-1)) == [])
+        #expect(state == before)
+    }
 }
 
 @Suite struct LauncherStateNavigationTests {
@@ -1079,6 +1091,19 @@ extension LauncherState {
         #expect(effects == [.scrollTo(.system("sleep"))])
     }
 
+    @Test func movingSidewaysDropsAWaitingReturn() {
+        var state = LauncherState()
+        state.search("s", finds: rows("safari", "slack"))
+        _ = state.apply(.queryChanged("sl"))
+        _ = state.apply(.performPrimary)
+
+        _ = state.apply(.moveSelectionSideways(1))
+        let effects = state.apply(
+            .resultsArrived(rows: rows("slack"), generation: state.generation))
+
+        #expect(effects == [.scrollTo(.system("slack"))])
+    }
+
     @Test func escapeDropsAWaitingReturn() {
         var state = LauncherState()
         state.search("s", finds: rows("safari", "slack"))
@@ -1431,8 +1456,9 @@ extension LauncherState {
     }
 
     @Test(arguments: [
-        LauncherIntent.moveSelection(1), .activateIndex(2), .tabComplete, .toggleActionPanel,
-        .back, .openSettings, .push(clipboard), .performAction(ActionID(rawValue: "reveal")),
+        LauncherIntent.moveSelection(1), .moveSelectionSideways(1), .activateIndex(2),
+        .tabComplete, .toggleActionPanel, .back, .openSettings, .push(clipboard),
+        .performAction(ActionID(rawValue: "reveal")),
     ])
     func nothingElseTheUserDoesGetsPastTheQuestion(_ intent: LauncherIntent) {
         var state = launcherAskingToEmptyTheTrash()

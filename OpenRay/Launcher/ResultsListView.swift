@@ -78,7 +78,8 @@ struct ResultsListView: View {
     }
 }
 
-private struct SectionHeader: View {
+/// The title above a section of results, and above a group of the emoji picker.
+struct SectionHeader: View {
     let title: String
 
     var body: some View {

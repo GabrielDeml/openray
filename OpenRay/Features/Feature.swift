@@ -70,6 +70,10 @@ struct ScreenSpec {
     /// own, so the spec keeps the model instead. `LauncherModel` keeps the spec for as long as
     /// the screen's frame is on the stack, and the model lives exactly that long.
     var model: AnyObject? = nil
+    /// Whether ← and → (and ⌃B and ⌃F) are the custom screen's, as `.moveSelectionSideways`,
+    /// rather than the search field's. For a screen whose selection moves in two directions,
+    /// such as a grid; the field then has no caret movement without a modifier.
+    var takesSidewaysArrows = false
 
     enum Body {
         /// The shell draws the rows the screen sets through `ScreenContext.setSections` and owns

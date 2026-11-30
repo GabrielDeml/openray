@@ -69,6 +69,28 @@ public struct UsageSnapshot: Sendable {
         return affinity
     }
 
+    /// The items of one namespace that were picked most, highest frecency as of `now` first,
+    /// and at most `limit` of them. For a list of favourites that shows without a query, such
+    /// as the emoji picker's "Frequently Used".
+    ///
+    /// Items with the same frecency are in the order of their raw IDs, so that the order is
+    /// the same on every call: dictionary order changes from run to run.
+    public func mostUsed(in namespace: ItemID.Namespace, limit: Int, at now: Date) -> [ItemID] {
+        var scored: [(id: ItemID, frecency: Double)] = []
+        for (id, usage) in itemUsage where id.namespace == namespace {
+            let frecency = Frecency.decayed(usage.score, from: usage.referenceTime, to: now)
+            scored.append((id: id, frecency: frecency))
+        }
+
+        scored.sort { first, second in
+            if first.frecency != second.frecency {
+                return first.frecency > second.frecency
+            }
+            return first.id.rawValue < second.id.rawValue
+        }
+        return scored.prefix(limit).map(\.id)
+    }
+
     /// Counts one pick of the item, made at `time` with `query` in the search field.
     ///
     /// - Parameter query: The query as typed. It is folded here.

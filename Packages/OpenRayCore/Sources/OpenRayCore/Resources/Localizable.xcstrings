@@ -141,6 +141,9 @@
     "Center Window" : {
       "comment" : "The window command that moves a window to the middle of the screen at the size it has."
     },
+    "Change Skin Tone…" : {
+      "comment" : "The action in the emoji picker that opens the settings where the skin tone of emoji is chosen."
+    },
     "Changes that were not saved are lost." : {
       "comment" : "The message of the confirmation before force quitting an app."
     },
@@ -183,6 +186,15 @@
     "Copy Bundle Identifier" : {
       "comment" : "The action that copies the selected app's bundle identifier."
     },
+    "Copy Code Points" : {
+      "comment" : "The action that copies the Unicode code points of the selected emoji, such as “U+1F44D U+1F3FD”, to the clipboard."
+    },
+    "Copy Emoji" : {
+      "comment" : "The action that copies the selected emoji to the clipboard."
+    },
+    "Copy Emoji Name" : {
+      "comment" : "The action that copies the name of the selected emoji, such as “thumbs up”, to the clipboard."
+    },
     "Copy Expression" : {
       "comment" : "The action that copies the calculation as the user typed it to the clipboard."
     },
@@ -194,6 +206,9 @@
     },
     "Copy Snippet" : {
       "comment" : "The action that copies the selected snippet's text to the clipboard."
+    },
+    "Couldn't load the emoji" : {
+      "comment" : "Shown in the emoji picker in place of the emoji when OpenRay could not read its list of emoji."
     },
     "Couldn't reach Anthropic" : {
       "comment" : "Quick AI: shown when the connection to Anthropic's servers failed."
@@ -221,6 +236,12 @@
     },
     "Edit Snippet…" : {
       "comment" : "The action that opens Settings with the selected snippet in the editor."
+    },
+    "Emoji Picker" : {
+      "comment" : "Another name the Search Emoji command is found by."
+    },
+    "Emoticons" : {
+      "comment" : "Another word the Search Emoji command is found by."
     },
     "Empty Trash" : {
       "comment" : "The command that empties the Trash."
@@ -281,6 +302,9 @@
     },
     "Found without Spotlight" : {
       "comment" : "The heading over the files that Search Files found by reading folders itself, because Spotlight indexing is off."
+    },
+    "Frequently Used" : {
+      "comment" : "The header of the emoji the user picked most, at the top of the emoji picker."
     },
     "Full-screen windows cannot be moved" : {
       "comment" : "Shown when a window command is used on a full-screen window."
@@ -353,6 +377,9 @@
     },
     "New Snippet" : {
       "comment" : "Another name the Create Snippet command is found by."
+    },
+    "No Results" : {
+      "comment" : "Shown in the emoji picker when no emoji has what is typed in its name or keywords."
     },
     "No app can open this file" : {
       "comment" : "Shown in the Open With list when no app can open the selected file."
@@ -428,6 +455,9 @@
     },
     "Paste Answer" : {
       "comment" : "The action that pastes an answer into the app the user was in: the calculator's, or the last one of the Quick AI chat."
+    },
+    "Paste Emoji" : {
+      "comment" : "The action that pastes the selected emoji into the app the user was in."
     },
     "Paste Snippet" : {
       "comment" : "The action that pastes the selected snippet into the app the user was in."
@@ -525,6 +555,9 @@
     "Scripts run with the environment of %@: %lld variables." : {
       "comment" : "Says that scripts get the environment variables of the user's shell. The first placeholder is the shell's name, such as zsh, the second the number of variables."
     },
+    "Search Emoji" : {
+      "comment" : "The command that opens the emoji picker."
+    },
     "Search Files" : {
       "comment" : "The command that opens the list where files are searched by name. It is also a row shown when a search finds nothing, where it searches for what was typed."
     },
@@ -557,6 +590,9 @@
     },
     "Slower, with the best answers" : {
       "comment" : "Quick AI settings: what sets Claude Opus apart from the other models."
+    },
+    "Smileys" : {
+      "comment" : "Another word the Search Emoji command is found by."
     },
     "Snap" : {
       "comment" : "Another word the window commands are found by."

@@ -55,9 +55,13 @@ final class QuickAIFeature: Feature {
         let model = QuickAIChatModel(session: session, context: context) {
             showSettings(SettingsPane.quickAIID)
         }
+        // Keyed on the model, so that a hotkey which opens the chat over the last chat on the
+        // hidden panel starts it at the bottom again and does not keep the old view's scroll
+        // position (docs/DESIGN.md §4.1.1).
+        let view = QuickAIChatView(model: model).id(ObjectIdentifier(model))
         return ScreenSpec(
             title: String(localized: "Quick AI"),
             searchBar: .input(placeholder: String(localized: "Ask a follow-up")),
-            body: .custom(AnyView(QuickAIChatView(model: model)), handleIntent: model.handleIntent))
+            body: .custom(AnyView(view), handleIntent: model.handleIntent))
     }
 }

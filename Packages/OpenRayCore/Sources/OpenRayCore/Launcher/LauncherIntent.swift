@@ -9,6 +9,10 @@ public enum LauncherIntent: Sendable, Equatable {
     case queryChanged(String)
     /// Move the selection by this many rows; negative is up.
     case moveSelection(Int)
+    /// Move the selection by this many places across; negative is left. Only a custom screen
+    /// whose selection moves in two directions, such as a grid, is sent this, and only it acts
+    /// on it: a list has nowhere to move sideways.
+    case moveSelectionSideways(Int)
     /// Select the row with this 1-based position and run its primary action. Waits for the rows
     /// of the current query as `.performPrimary` does.
     case activateIndex(Int)
